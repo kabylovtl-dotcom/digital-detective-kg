@@ -11,5 +11,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;900&display=swap" />
 <title>Digital Detective KG</title>
 </head>
-<body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+<body><div id="root"></div>
+<script>
+// Если загрузилась устаревшая копия (скрипты не найдены) — один раз перезагрузить без кэша
+addEventListener("error", function (e) {
+  var t = e.target; if (!t || (t.tagName !== "SCRIPT" && t.tagName !== "LINK")) return;
+  if (sessionStorage.getItem("ddkg.reloaded")) return; sessionStorage.setItem("ddkg.reloaded", "1");
+  if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (r) { r.forEach(function (x) { x.unregister(); }); });
+  location.reload();
+}, true);
+</script><script type="module" src="/src/main.tsx"></script></body>
 </html>
