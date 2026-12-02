@@ -127,7 +127,7 @@ function Call({ st, b, onPick }: { st: StoryState; b: Extract<Beat, { kind: "cal
   return (
     <div className="modal-layer">
       <div className="call v2call">
-        <div className="avatar" style={{ width: 96, height: 96, fontSize: 36 }}>М</div>
+        <div className="avatar" style={{ width: 96, height: 96, fontSize: 36 }}>{t(C.characters.find((c) => c.id === b.from)!.nameKey).slice(0, 1)}</div>
         <h2>{t(C.characters.find((c) => c.id === b.from)!.nameKey)}</h2>
         <div className="sub">{phase === "ring" ? t("call.incoming") : "00:" + String(5 + line * 4).padStart(2, "0")}</div>
         {phase === "talk" && <div className="subs">{b.lines.slice(0, line).map((k) => <p key={k}>{t(k)}</p>)}</div>}

@@ -27,7 +27,7 @@ async function body(req: Request) { try { return await req.json(); } catch { ret
 export async function createRoom(req: Request, store: Store) {
   const b = await body(req);
   const mode = b.mode === "SOLO" ? "SOLO" : "TEAM";
-  const lang = b.lang === "ky" ? "ky" : "ru";
+  const lang = ["ky", "ru", "en"].includes(b.lang) ? b.lang : "ru";
   const maxTeams = Math.min(mode === "SOLO" ? 30 : 12, Math.max(1, Number(b.maxTeams) || 6));
   let code = "";
   for (let i = 0; i < 10; i++) {

@@ -1,4 +1,4 @@
-import { setLang, t, useLang } from "../../i18n/i18n";
+import { LANGS, setLang, t, useLang } from "../../i18n/i18n";
 import { useGame } from "../ctx";
 import { AppBar } from "../AppBar";
 export function Settings() {
@@ -9,7 +9,7 @@ export function Settings() {
       <AppBar root title={t("app.settings")} />
       <div className="scroll stack" style={{ padding: 16 }}>
         <label>{t("settings.lang")}</label>
-        <div className="row">{(["ru", "ky"] as const).map((l) => <button key={l} className={`btn ${lang === l ? "" : "ghost"}`} onClick={() => setLang(l)}>{t(`lang.${l}`)}</button>)}</div>
+        <div className="row">{LANGS.map((l) => <button key={l} className={`btn ${lang === l ? "" : "ghost"}`} onClick={() => setLang(l)}>{t(`lang.${l}`)}</button>)}</div>
         <label>{t("settings.sound")}</label>
         <div className="row"><button className={`btn ${sound ? "" : "ghost"}`} onClick={() => setSound(true)}>{t("settings.on")}</button><button className={`btn ${!sound ? "" : "ghost"}`} onClick={() => setSound(false)}>{t("settings.off")}</button></div>
       </div>

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { getLang, t } from "../i18n/i18n";
+import { locale, t } from "../i18n/i18n";
 import { clockLabel } from "../engine/engine";
 import { useGame } from "./ctx";
 import { Cam, Flash, Lock } from "./icons";
@@ -9,7 +9,7 @@ import type { Msg } from "../engine/types";
 export function LockScreen({ out, onUnlock, notes }: { out: boolean; onUnlock: (chat?: string) => void; notes: Msg[] }) {
   const { c, s } = useGame();
   const y0 = useRef<number | null>(null);
-  const date = new Date(2026, 11, 2).toLocaleDateString(getLang() === "ky" ? "ky-KG" : "ru-RU", { weekday: "long", day: "numeric", month: "long" });
+  const date = new Date(2026, 11, 2).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
   return (
     <div className={`lock${out ? " out" : ""}`} onPointerDown={(e) => (y0.current = e.clientY)} onPointerUp={(e) => { if (y0.current !== null && y0.current - e.clientY > 40) onUnlock(); y0.current = null; }}>
       <span className="lk"><Lock /></span>

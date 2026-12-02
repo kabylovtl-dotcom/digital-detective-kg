@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import qrcode from "qrcode-generator";
-import { setLang, t, useLang, type Lang } from "../i18n/i18n";
+import { LANGS, setLang, t, useLang, type Lang } from "../i18n/i18n";
 import { navigate } from "../nav";
 import { api, session } from "../net/api";
 import { useRoom } from "./useRoom";
@@ -20,7 +20,7 @@ export default function Host() {
       <div className="card stack">
         <h2>{t("host.title")}</h2>
         <label>{t("host.lang")}</label>
-        <div className="row">{(["ru", "ky"] as const).map((l) => <button key={l} className={`btn ${lang === l ? "" : "ghost"}`} onClick={() => { setL(l); setLang(l); }}>{t(`lang.${l}`)}</button>)}</div>
+        <div className="row">{LANGS.map((l) => <button key={l} className={`btn ${lang === l ? "" : "ghost"}`} onClick={() => { setL(l); setLang(l); }}>{t(`lang.${l}`)}</button>)}</div>
         <label>{t("host.mode")}</label>
         <div className="row">{(["TEAM", "SOLO"] as const).map((m) => <button key={m} className={`btn ${mode === m ? "" : "ghost"}`} onClick={() => { setMode(m); setN(m === "SOLO" ? 30 : 6); }}>{m}</button>)}</div>
         <label>{t("host.teams")}<input type="number" min={1} max={mode === "SOLO" ? 30 : 12} value={n} onChange={(e) => setN(Number(e.target.value))} /></label>

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import type { AlaTooWorld, NodeInfo } from "./world";
 
-export const NODES: NodeInfo[] = [
-  { icon: "💸", label: "Фейковый фонд" }, { icon: "🎭", label: "Динара_09" }, { icon: "🙂", label: "Тимур" }, { icon: "🔒", label: "Группа «Свои»" },
-];
+import { t } from "../../i18n/i18n";
+const NODE_DEF = [["💸", "end.scheme.fund"], ["🎭", "end.scheme.dinara"], ["🙂", "end.scheme.timur"], ["🔒", "end.scheme.group"]];
+export const nodes = (): NodeInfo[] => NODE_DEF.map(([icon, k]) => ({ icon, label: t(k) }));
 export const isMobile = () => matchMedia("(max-width: 820px), (pointer: coarse)").matches;
 
 /** Наклон телефона (гироскоп) или мышь → параллакс. На iOS нужен запрос разрешения по нажатию. */
@@ -21,7 +21,7 @@ export function World3D({ progress, current, view, className = "" }: { progress:
     let alive = true;
     import("./world").then(({ AlaTooWorld }) => {
       if (!alive || !ref.current) return;
-      const world = new AlaTooWorld(ref.current, { mobile: isMobile(), nodes: NODES });
+      const world = new AlaTooWorld(ref.current, { mobile: isMobile(), nodes: nodes() });
       w.current = world;
       world.setProgress(pending.current.progress, pending.current.current); world.view(pending.current.view);
     });

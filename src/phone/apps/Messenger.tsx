@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { t } from "../../i18n/i18n";
+import { getLang, t } from "../../i18n/i18n";
+const KB_ROWS = { ru: ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"], ky: ["йцукеңгшзүх", "фывапролдөж", "ячсмитьбю"], en: ["qwertyuiop", "asdfghjkl", "zxcvbnm"] } as const;
 import { charName, useGame } from "../ctx";
 import { evalCondition } from "../../engine/conditions";
 import { actionAvailable, clockLabel } from "../../engine/engine";
@@ -252,7 +253,7 @@ function ChatView({ chatId }: { chatId: string }) {
               onClick={() => say(t(ch.textKey), () => dispatch({ type: "choose", nodeId: pendingNode!.id, choiceId: ch.id }), ch.silent || ch.id === "leave" || ch.id === "block")}>{t(ch.textKey)}</button>)}
             {acts.map((a) => <button key={a.id} className={`${a.id === "a_leave_group" ? "safe" : ""}${fx(`chip:${a.id}`)}`} onClick={() => say(t(a.textKey), () => act(a.id), a.id === "a_leave_group")}>{t(a.textKey)}</button>)}
           </div>
-          {["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"].map((r, i) => <div key={i} className="row">{i === 2 && <span className="f">⇧</span>}{[...r].map((k) => <span key={k}>{k}</span>)}{i === 2 && <span className="f">⌫</span>}</div>)}
+          {KB_ROWS[getLang()].map((r, i) => <div key={i} className="row">{i === 2 && <span className="f">⇧</span>}{[...r].map((k) => <span key={k}>{k}</span>)}{i === 2 && <span className="f">⌫</span>}</div>)}
           <div className="row"><span className="f">123</span><span className="f">🙂</span><span className="w">{t("kb.space")}</span><span className="f">⏎</span></div>
         </div>
       )}

@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import T from "../content/v2/prologue.ru.json";
+import { t, useLang } from "../i18n/i18n";
 import { navigate } from "../nav";
 import { Hero, type HeroMood } from "./Hero";
 import { World3D } from "./world/World3D";
 import { sfx } from "../sound";
 import "./v2.css";
 
-const t = (k: string) => (T as Record<string, string>)[k] ?? k;
 type Line = { who: "akylai" | "aktan" | "nurs"; mood: HeroMood; key: string; tags?: boolean };
 const SCRIPT: Line[] = [
   { who: "akylai", mood: "happy", key: "pro.1" },
@@ -28,6 +27,7 @@ function useTypewriter(text: string) {
 }
 
 export default function Prologue() {
+  useLang();
   const [i, setI] = useState(0);
   const line = SCRIPT[i];
   const tw = useTypewriter(t(line.key));

@@ -4,7 +4,7 @@ import type { Case, GameAction, GameState, Msg } from "../engine/types";
 import { currentAct, initialState, step } from "../engine/engine";
 import { clockToMinutes, correctFlagIds, gameMinutes } from "../engine/conditions";
 import { typingDelay } from "../engine/scheduler";
-import { setLang, t, useLang } from "../i18n/i18n";
+import { LANGS, setLang, t, useLang } from "../i18n/i18n";
 import { Ctx, type GameCtx, type Route } from "../phone/ctx";
 import { PhoneShell } from "../phone/PhoneShell";
 import { HomeScreen } from "../phone/HomeScreen";
@@ -210,7 +210,7 @@ export default function Play() {
               <div className="card2"><p>{t("warn.mission")}</p></div>
               <p style={{ fontSize: 14 }}>{t("warn.text")}</p>
               <p style={{ fontSize: 14, color: "#8E8E93" }}>{t("warn.how")}</p>
-              <div className="row" style={{ flexWrap: "nowrap" }}>{(["ru", "ky"] as const).map((l) => <button key={l} className="btn ghost" style={{ flex: 1 }} onClick={() => setLang(l)}>{t(`lang.${l}`)}</button>)}</div>
+              <div className="row" style={{ flexWrap: "nowrap" }}>{LANGS.map((l) => <button key={l} className="btn ghost" style={{ flex: 1 }} onClick={() => setLang(l)}>{t(`lang.${l}`)}</button>)}</div>
               <button className="btn" onClick={() => { setStarted(true); beep(); }}>{t("warn.go")}</button>
             </div>
           </div>

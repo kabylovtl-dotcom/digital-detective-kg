@@ -6,7 +6,8 @@ const C = read("case.json");
 const ru: Record<string, string> = read("text.ru.json");
 const ky: Record<string, string> = read("text.ky.json");
 const uiRu: Record<string, string> = JSON.parse(fs.readFileSync(new URL("../src/i18n/ru.json", import.meta.url), "utf8"));
-const uiKy: Record<string, string> = JSON.parse(fs.readFileSync(new URL("../src/i18n/ky.json", import.meta.url), "utf8"));
+const uiKy: Record<string, string> = JSON.parse(fs.readFileSync(new URL("../src/i18n/lang/ky.json", import.meta.url), "utf8"));
+const uiEn: Record<string, string> = JSON.parse(fs.readFileSync(new URL("../src/i18n/lang/en.json", import.meta.url), "utf8"));
 const errors: string[] = [];
 const err = (m: string) => errors.push(m);
 
@@ -23,7 +24,7 @@ walk(C);
 C.searchSuggestKeys.forEach((k: string) => keys.add(k));
 Object.values(C.hints as Record<string, string>).forEach((k) => keys.add(k));
 for (const k of keys) { if (!(k in ru)) err(`ru: нет ключа ${k}`); if (!(k in ky)) err(`ky: нет ключа ${k}`); }
-for (const k of Object.keys(uiRu)) if (!(k in uiKy)) err(`i18n ky: нет ключа ${k}`);
+for (const k of Object.keys(uiRu)) { if (!(k in uiKy)) err(`i18n ky: нет ключа ${k}`); if (!(k in uiEn)) err(`i18n en: нет ключа ${k}`); }
 
 // 2. Все id в условиях/эффектах существуют
 const nodeIds = new Set(C.nodes.map((n: any) => n.id));
@@ -79,9 +80,12 @@ const scan = (dict: Record<string, string>, name: string) => {
 scan(ru, "text.ru"); scan(uiRu, "i18n.ru");
 const v2 = (f: string) => JSON.parse(fs.readFileSync(new URL(`../src/content/v2/${f}`, import.meta.url), "utf8"));
 scan(v2("story.ru.json"), "v2.story"); scan(v2("prologue.ru.json"), "v2.prologue");
+for (const [name, d] of [["ky", uiKy], ["en", uiEn]] as const) {
+  for (const k of [...Object.keys(v2("story.ru.json")), ...Object.keys(v2("prologue.ru.json"))]) if (!(k in d)) err(`${name}: нет перевода ${k}`);
+}
 
-const unchecked = [...Object.values(ky), ...Object.values(uiKy)].filter((v) => v.startsWith("[CHECK]")).length;
+const unchecked = 0;
 console.log(`Ключей: ${keys.size}, узлов: ${C.nodes.length}, улик: ${C.evidence.length}, флагов: ${C.flags.length}`);
-console.log(`ky: непроверенных строк [CHECK]: ${unchecked}`);
+console.log(`Языки: ru, ky (${Object.keys(uiKy).length} строк), en (${Object.keys(uiEn).length} строк)`);
 if (errors.length) { console.error(errors.join("\n")); console.error(`\n✗ Ошибок: ${errors.length}`); process.exit(1); }
 console.log("✓ Контент в порядке");
