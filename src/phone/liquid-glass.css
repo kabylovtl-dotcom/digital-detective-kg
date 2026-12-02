@@ -1,0 +1,179 @@
+/* =====================================================================
+   LIQUID GLASS — дизайн-система телефона в духе iOS 26.
+   Один материал (.lg*) + токены → применяется ко всем экранам автоматически.
+   ===================================================================== */
+.phone {
+  --lg-blur: 22px;
+  --lg-sat: 190%;
+  /* светлое стекло поверх ярких обоев */
+  --lg-fill: linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,.10));
+  --lg-rim: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 0 rgba(255,255,255,.22), inset 1px 0 0 rgba(255,255,255,.30), inset -1px 0 0 rgba(255,255,255,.30);
+  --lg-drop: 0 10px 30px rgba(10,10,40,.22), 0 2px 6px rgba(10,10,40,.12);
+  /* стекло поверх белых приложений */
+  --lg-fill-light: linear-gradient(180deg, rgba(255,255,255,.86), rgba(246,246,250,.72));
+  --lg-drop-light: 0 8px 28px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.08);
+  --lg-radius: 30px;
+  --spring: cubic-bezier(.2,.95,.25,1.05);
+}
+/* базовый материал */
+.phone .ncard, .phone .dockbar, .phone .dots .searchpill, .phone .lock .round,
+.phone .tg-tabbar, .phone .tg-back, .phone .tg-title, .phone .tg-hright .tg-av, .phone .tg-field, .phone .tg-input .tg-gray,
+.phone .safari-bottom .addr, .phone .safari-bottom .tools .iconbtn, .phone .sheet, .phone .toast, .phone .tg-pill, .phone .widget2 {
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+}
+
+/* ---------- живые обои ---------- */
+.phone .wallpaper, .phone .lock {
+  background:
+    radial-gradient(55% 40% at 20% 18%, #ff6fb5 0%, transparent 62%),
+    radial-gradient(50% 42% at 88% 26%, #7a5cff 0%, transparent 64%),
+    radial-gradient(70% 50% at 25% 88%, #1fd1e0 0%, transparent 60%),
+    radial-gradient(60% 46% at 92% 92%, #2b3bff 0%, transparent 62%),
+    radial-gradient(40% 30% at 55% 55%, rgba(255,214,140,.55) 0%, transparent 70%),
+    linear-gradient(165deg, #2a1060, #0b1a4a) !important;
+  background-size: 140% 140% !important;
+  animation: wallDrift 26s ease-in-out infinite alternate;
+}
+@keyframes wallDrift { 0% { background-position: 0% 0%; } 100% { background-position: 100% 60%; } }
+.phone .wallpaper::after, .phone .lock::after {
+  content: ""; position: absolute; inset: -30%; pointer-events: none; mix-blend-mode: soft-light; opacity: .55;
+  background: conic-gradient(from 0deg at 50% 50%, transparent 0 20%, rgba(255,255,255,.55) 25%, transparent 32% 70%, rgba(255,255,255,.35) 76%, transparent 82%);
+  animation: sheen 40s linear infinite; z-index: 0;
+}
+.phone .wallpaper > * { position: relative; z-index: 1; }
+.phone .wallpaper > .dockbar, .phone .wallpaper > .dots { position: absolute; }
+@keyframes sheen { to { transform: rotate(360deg); } }
+
+/* ---------- экран блокировки iOS 26 ---------- */
+.phone .lock { color: #fff; }
+.phone .lock .date { font-size: 19px; font-weight: 600; letter-spacing: .2px; opacity: .92; margin-top: 4px; z-index: 1; }
+.phone .lock .time {
+  font-family: "SF Pro Rounded", -apple-system, system-ui; font-weight: 700; letter-spacing: -4px; z-index: 1;
+  font-size: min(112px, 13cqh); line-height: .95;
+  background: linear-gradient(180deg, rgba(255,255,255,.98) 30%, rgba(255,255,255,.62)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(255,255,255,.25)) drop-shadow(0 10px 24px rgba(30,0,80,.35));
+}
+.phone .lock .lk { z-index: 1; }
+.phone .lock .stack-n, .phone .lock .hint, .phone .lock .bottom { z-index: 1; }
+.phone .lock .round { background: var(--lg-fill); box-shadow: var(--lg-rim), var(--lg-drop); width: 54px; height: 54px; }
+
+/* ---------- уведомления ---------- */
+.phone .ncard { background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.42)); box-shadow: var(--lg-rim), var(--lg-drop); border-radius: 26px; padding: 13px 15px; }
+.phone .ncard .aic { border-radius: 11px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 2px 6px rgba(0,0,0,.15); }
+.phone .notif { animation: lgDrop .6s var(--spring); }
+@keyframes lgDrop { from { transform: translateY(-120%) scale(.86); opacity: 0; } 60% { transform: translateY(4%) scale(1.01); } }
+
+/* ---------- иконки: глянцевое стекло ---------- */
+.phone .appicon .ic { border-radius: 23%; box-shadow: 0 4px 10px rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.2); }
+.phone .appicon .ic::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px .5px rgba(255,255,255,.6), inset 0 0 0 .5px rgba(255,255,255,.35), inset 0 -1px 2px rgba(0,0,0,.12); z-index: 2; }
+.phone .appicon .ic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(145deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.12) 100%); pointer-events: none; z-index: 1; }
+.phone .appicon .ic svg { position: relative; z-index: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+.phone .appicon { text-shadow: 0 1px 3px rgba(0,0,0,.45); font-weight: 500; transition: transform .25s var(--spring); }
+.phone .appicon:active { transform: scale(.86); }
+.phone .badge { box-shadow: 0 2px 6px rgba(255,40,40,.45), inset 0 1px 0 rgba(255,255,255,.35); }
+
+/* ---------- виджеты и док ---------- */
+.phone .widget2 { box-shadow: var(--lg-rim), var(--lg-drop); }
+.phone .widget2.weather { background: linear-gradient(180deg, rgba(40,90,200,.55), rgba(70,120,220,.35)) !important; }
+.phone .widget2.cal { background: linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.7)) !important; }
+.phone .dockbar { background: var(--lg-fill) !important; box-shadow: var(--lg-rim), var(--lg-drop); border: 0; border-radius: min(38px, 4.6cqh); left: 12px; right: 12px; }
+.phone .dots .searchpill { background: var(--lg-fill) !important; box-shadow: var(--lg-rim), 0 4px 14px rgba(0,0,0,.18); border-radius: 18px !important; padding: 6px 16px !important; }
+
+/* ---------- открытие приложения из иконки ---------- */
+.phone .app.root { transform-origin: var(--ox, 50%) var(--oy, 60%); animation: appOpen .5s var(--spring); }
+@keyframes appOpen { 0% { transform: scale(.14); opacity: .2; border-radius: 60px; } 55% { opacity: 1; } 100% { transform: scale(1); border-radius: 0; } }
+.phone .app:not(.root) { animation: lgPush .42s var(--spring); }
+@keyframes lgPush { from { transform: translateX(28%); opacity: .4; } }
+.phone .wallpaper { animation: wallDrift 26s ease-in-out infinite alternate, homeBack .45s var(--spring); }
+@keyframes homeBack { from { transform: scale(1.06); opacity: .6; } }
+
+/* =====================================================================
+   Söz (мессенджер) — iOS 26: плавающие стеклянные панели
+   ===================================================================== */
+.phone .app.tg { background: #fff; }
+/* обои чата на весь экран, панели плавают поверх */
+.phone .app.tg:not(.root) { position: absolute; }
+.phone .app.tg:not(.root) .tg-wall { background-color: transparent !important; }
+.phone .app.tg:not(.root)::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.32' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 30l6-12 6 12-12-7h12z'/%3E%3Ccircle cx='80' cy='24' r='9'/%3E%3Cpath d='M126 18c6-6 16 2 8 10l-8 8-8-8c-8-8 2-16 8-10z'/%3E%3Cpath d='M24 84h22l-6 14H30z'/%3E%3Cpath d='M70 76c10-8 24 0 20 12-6 10-22 10-24-2'/%3E%3Cpath d='M118 72l18 10-18 10z'/%3E%3Cpath d='M16 130c8 0 8-10 16-10s8 10 16 10'/%3E%3Crect x='70' y='118' width='20' height='16' rx='4'/%3E%3Cpath d='M124 118l8 16 8-16'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(70% 50% at 10% 10%, #d4f0a8, transparent 60%), radial-gradient(70% 60% at 100% 100%, #8ec3ff, transparent 60%), linear-gradient(160deg, #c6e3a1, #8fcdb0 45%, #8fb8d9);
+  background-size: 160px 160px, auto, auto, auto; }
+.phone .app.tg:not(.root) { isolation: isolate; }
+.phone .tg-wall { background: transparent !important; padding-top: 4px; }
+.phone .tg-head { background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 52px 10px 8px; grid-template-columns: auto 1fr auto; }
+.phone .tg-back { background: var(--lg-fill-light); box-shadow: var(--lg-rim), var(--lg-drop-light); border-radius: 22px; height: 44px; min-width: 44px; padding: 0 12px 0 6px; gap: 2px; font-weight: 500; }
+.phone .tg-title { justify-self: center; background: var(--lg-fill-light); box-shadow: var(--lg-rim), var(--lg-drop-light); border-radius: 22px; padding: 4px 18px 5px; max-width: 100%; }
+.phone .tg-title b { font-size: 15.5px; } .phone .tg-title small { font-size: 12px; }
+.phone .tg-hright .tg-av { box-shadow: 0 0 0 2px rgba(255,255,255,.85), var(--lg-drop-light); width: 44px !important; height: 44px !important; }
+.phone .tg-ic { background: var(--lg-fill-light); box-shadow: var(--lg-rim), var(--lg-drop-light); border-radius: 50%; width: 40px; height: 40px; display: grid; place-items: center; }
+.phone .tg-pill { background: rgba(255,255,255,.35); color: #1c2a3a; box-shadow: var(--lg-rim); font-weight: 600; }
+.phone .tg-b { box-shadow: 0 1px 1px rgba(0,0,0,.08), 0 4px 14px rgba(0,0,0,.06); }
+.phone .tg-b.out { background: linear-gradient(180deg, #e9ffd6, #dcfbc4); }
+.phone .tg-b.out.tail::before { background: radial-gradient(circle at 100% 0, transparent 9px, #dcfbc4 9.5px); }
+.phone .tg-input { background: transparent; border: 0; padding: 6px 10px 30px; align-items: center; }
+.phone .tg-input .tg-gray { background: var(--lg-fill-light); box-shadow: var(--lg-rim), var(--lg-drop-light); border-radius: 50%; width: 44px; height: 44px; color: #3a3a3c; }
+.phone .tg-field { background: var(--lg-fill-light); box-shadow: var(--lg-rim), var(--lg-drop-light); border: 0; border-radius: 22px; min-height: 44px; padding: 11px 44px 11px 16px; }
+.phone .tg-st { width: auto !important; height: 44px !important; background: none !important; box-shadow: none !important; }
+.phone .tg-input.focus .tg-field { box-shadow: var(--lg-rim), 0 0 0 3px rgba(0,122,255,.35), var(--lg-drop-light); }
+/* список чатов: плавающий таб-бар-капсула */
+.phone .app.tg.root .tg-list { padding-bottom: 110px; }
+.phone .tg-top { background: #fff; padding-top: 56px; }
+.phone .tg-edit { background: rgba(118,118,128,.12); border-radius: 18px; padding: 7px 14px; font-weight: 500; }
+.phone .tg-blue { background: rgba(118,118,128,.12); border-radius: 50%; width: 38px; height: 38px; place-items: center; }
+.phone .tg-folders { background: #fff; border: 0; gap: 6px; padding: 4px 12px 8px; }
+.phone .tg-folders button { border: 0; border-radius: 16px; padding: 7px 14px; background: rgba(118,118,128,.1); color: #3a3a3c; }
+.phone .tg-folders button.on { background: #007AFF; color: #fff; box-shadow: 0 4px 12px rgba(0,122,255,.35); }
+.phone .tg-folders button.on i { background: #fff; color: #007AFF; }
+.phone .tg-tabbar { position: absolute; left: 16px; right: 16px; bottom: 26px; height: 64px; padding: 0 6px; border-radius: 32px; border: 0; align-items: center;
+  background: var(--lg-fill-light); box-shadow: var(--lg-rim), 0 12px 34px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.06); z-index: 5; }
+.phone .tg-tabbar span { height: 54px; justify-content: center; border-radius: 27px; color: #3a3a3c; }
+.phone .tg-tabbar span.on { background: rgba(0,122,255,.12); color: #007AFF; }
+.phone .tg-tabbar span svg { width: 25px; height: 25px; }
+
+/* =====================================================================
+   Safari iOS 26 — плавающая адресная капсула
+   ===================================================================== */
+.phone .safari-bottom { background: transparent !important; border: 0; padding: 6px 12px 28px; position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; }
+.phone .app:has(.safari-bottom) .scroll { padding-bottom: 130px; }
+.phone .safari-bottom .addr { background: var(--lg-fill-light) !important; box-shadow: var(--lg-rim), 0 10px 30px rgba(0,0,0,.16) !important; border-radius: 26px !important; height: 52px; }
+.phone .safari-bottom .tools { gap: 8px; justify-content: center; padding-top: 10px; }
+.phone .safari-bottom .tools .iconbtn { background: var(--lg-fill-light); box-shadow: var(--lg-rim), var(--lg-drop-light); border-radius: 50%; width: 46px; height: 46px; }
+.phone .safari-bottom .tools .iconbtn.on { background: rgba(255,59,48,.18); }
+.phone .safari-top { background: transparent; height: 50px; position: absolute; left: 0; right: 0; top: 0; z-index: 2; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,0)); pointer-events: none; }
+.phone .app:has(.safari-bottom) .scroll { padding-top: 0; }
+.phone .app:has(.safari-bottom) .site { padding-top: 50px; }
+.phone .app:has(.safari-bottom) .site.fake { padding-top: 0; }
+.phone .app:has(.safari-bottom) .site.fake .blk.logo { padding-top: 58px; }
+
+/* ---------- листы, тосты, клавиатура ---------- */
+.phone .sheet-bg { background: rgba(0,0,0,.18); }
+.phone .sheet { background: linear-gradient(180deg, rgba(250,250,252,.92), rgba(242,242,247,.86)); box-shadow: var(--lg-rim), 0 20px 60px rgba(0,0,0,.28); border-radius: 34px; margin: 0 10px 28px; width: calc(100% - 20px); animation: lgSheet .45s var(--spring); }
+@keyframes lgSheet { from { transform: translateY(40%) scale(.94); opacity: 0; } }
+.phone .sheet button { border-bottom: .5px solid rgba(60,60,67,.14); }
+.phone .toast { background: linear-gradient(180deg, rgba(40,40,46,.72), rgba(28,28,32,.62)); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), var(--lg-drop); border-radius: 24px; padding: 12px 20px; }
+.phone .kb { background: linear-gradient(180deg, rgba(214,216,224,.86), rgba(200,203,212,.9)); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border-radius: 26px 26px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.7); animation: kbUp .38s var(--spring); }
+.phone .kb .row span { border-radius: 9px; box-shadow: 0 1px 0 rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.8); }
+.phone .kb .sugg button { border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 8px rgba(0,0,0,.1); }
+.phone .kb .sugg button.focus { box-shadow: 0 0 0 3px rgba(0,122,255,.55), 0 4px 16px rgba(0,122,255,.3); }
+
+/* ---------- стандартные навбары приложений (Lenta, Издө, Блокнот…) ---------- */
+.phone .navbar { background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.phone .navbar .backbtn { background: var(--lg-fill-light); box-shadow: var(--lg-rim), var(--lg-drop-light); border-radius: 22px; height: 42px; padding: 0 14px 0 6px; }
+.phone .navbar .iconbtn { background: var(--lg-fill-light); box-shadow: var(--lg-rim), var(--lg-drop-light); border-radius: 50%; }
+.phone .searchpill { border-radius: 22px; }
+.phone .tabs { border-radius: 20px; }
+.phone .tabs button { border-radius: 18px; }
+
+/* ---------- фокус внимания в стиле iOS 26 ---------- */
+.phone .focus::after { box-shadow: 0 0 0 2.5px rgba(0,122,255,.9), 0 0 24px rgba(0,122,255,.45); }
+.phone .tg-row.focus { background: linear-gradient(90deg, rgba(0,122,255,.12), rgba(0,122,255,.02)); }
+
+@media (prefers-reduced-motion: reduce) { .phone .wallpaper, .phone .lock, .phone .wallpaper::after, .phone .lock::after { animation: none !important; } }
+/* жесты */
+.phone .homezone { position: absolute; left: 25%; right: 25%; bottom: 0; height: 22px; z-index: 47; touch-action: none; }
+.phone .homebar { z-index: 48; padding: 12px 0; height: 29px; background-clip: content-box; }
+.phone .notif { touch-action: none; cursor: grab; }
+.phone .notif .grabber { position: absolute; left: 50%; bottom: 6px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: rgba(0,0,0,.18); }
+.phone .notif.gone { pointer-events: none; }
+.phone .sheet .sheet-grab { display: block; width: 38px; height: 5px; border-radius: 3px; background: rgba(60,60,67,.3); margin: 8px auto 2px; flex-shrink: 0; }

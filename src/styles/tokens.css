@@ -1,0 +1,22 @@
+:root {
+  --bg: #0B0E1A;
+  --surface: #141A2E;
+  --surface-2: #1C2440;
+  --surface-3: #263052;
+  --line: #2C365A;
+  --text: #E8ECF5;
+  --muted: #A3ACC6;
+  --danger: #FF7A45;
+  --danger-soft: rgba(255, 122, 69, .16);
+  --safe: #3FD8C2;
+  --safe-soft: rgba(63, 216, 194, .16);
+  --warn: #FFC857;
+  --accent: #7C8CFF;
+  --bubble-me: #3B4FD8;
+  --bubble-them: #1F2847;
+  --radius: 20px;
+  --radius-s: 14px;
+  --shadow: 0 20px 60px rgba(0, 0, 0, .5);
+  --font: -apple-system, Roboto, "Segoe UI", "Noto Sans", sans-serif;
+  --tap: 44px;
+}

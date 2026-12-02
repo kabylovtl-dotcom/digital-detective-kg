@@ -1,0 +1,1574 @@
+{
+ "free": [
+  {
+   "id": "a_fill_form",
+   "ch": [
+    0
+   ],
+   "tone": "bad",
+   "effects": [
+    {
+     "set": "filled",
+     "value": 1
+    }
+   ],
+   "toastKey": "free.a_fill_form.toast",
+   "reactions": [],
+   "conseqKey": "free.a_fill_form.c"
+  },
+  {
+   "id": "a_submit_form",
+   "ch": [
+    0
+   ],
+   "tone": "bad",
+   "effects": [
+    {
+     "set": "scammed",
+     "value": 1
+    }
+   ],
+   "requires": "a_fill_form",
+   "toastKey": "free.a_submit_form.toast",
+   "reactions": [
+    {
+     "chat": "mama",
+     "from": "mama",
+     "key": "free.a_submit_form.r0"
+    }
+   ],
+   "conseqKey": "free.a_submit_form.c"
+  },
+  {
+   "id": "a_forward_scam",
+   "ch": [
+    0
+   ],
+   "tone": "bad",
+   "effects": [
+    {
+     "add": "spread",
+     "value": 3
+    }
+   ],
+   "chat": "aiperi",
+   "key": "free.a_forward_scam.say",
+   "reactions": [
+    {
+     "chat": "aiperi",
+     "from": "aiperi",
+     "key": "free.a_forward_scam.r0"
+    }
+   ],
+   "conseqKey": "free.a_forward_scam.c"
+  },
+  {
+   "id": "a_report_scam",
+   "ch": [
+    0
+   ],
+   "tone": "good",
+   "effects": [
+    {
+     "add": "good",
+     "value": 1
+    }
+   ],
+   "toastKey": "free.a_report_scam.toast",
+   "reactions": [],
+   "conseqKey": "free.a_report_scam.c"
+  },
+  {
+   "id": "f_hype",
+   "ch": [
+    0
+   ],
+   "tone": "bad",
+   "effects": [
+    {
+     "add": "spread",
+     "value": 2
+    }
+   ],
+   "chat": "class",
+   "key": "free.f_hype.say",
+   "reactions": [
+    {
+     "chat": "class",
+     "from": "sanzhar",
+     "key": "free.f_hype.r0"
+    }
+   ],
+   "conseqKey": "free.f_hype.c"
+  },
+  {
+   "id": "f_warn_early",
+   "ch": [
+    0
+   ],
+   "tone": "good",
+   "effects": [
+    {
+     "set": "warned",
+     "value": 1
+    },
+    {
+     "add": "good",
+     "value": 1
+    }
+   ],
+   "chat": "class",
+   "key": "free.f_warn_early.say",
+   "reactions": [
+    {
+     "chat": "class",
+     "from": "meerim",
+     "key": "free.f_warn_early.r0"
+    }
+   ],
+   "conseqKey": "free.f_warn_early.c"
+  },
+  {
+   "id": "f_timur_share",
+   "ch": [
+    1
+   ],
+   "tone": "bad",
+   "effects": [
+    {
+     "add": "exposure",
+     "value": 3
+    },
+    {
+     "set": "trust",
+     "value": 1
+    }
+   ],
+   "chat": "timur",
+   "key": "free.f_timur_share.say",
+   "reactions": [
+    {
+     "chat": "timur",
+     "from": "timur",
+     "key": "free.f_timur_share.r0"
+    }
+   ],
+   "conseqKey": "free.f_timur_share.c"
+  },
+  {
+   "id": "f_timur_ask",
+   "ch": [
+    1
+   ],
+   "tone": "good",
+   "effects": [
+    {
+     "add": "good",
+     "value": 1
+    }
+   ],
+   "chat": "timur",
+   "key": "free.f_timur_ask.say",
+   "reactions": [
+    {
+     "chat": "timur",
+     "from": "timur",
+     "key": "free.f_timur_ask.r0"
+    }
+   ],
+   "conseqKey": "free.f_timur_ask.c"
+  },
+  {
+   "id": "a_block_timur",
+   "ch": [
+    1
+   ],
+   "tone": "good",
+   "effects": [
+    {
+     "set": "blocked",
+     "value": 1
+    },
+    {
+     "add": "good",
+     "value": 1
+    }
+   ],
+   "toastKey": "free.a_block_timur.toast",
+   "reactions": [],
+   "conseqKey": "free.a_block_timur.c"
+  },
+  {
+   "id": "f_aiperi_tell",
+   "ch": [
+    1
+   ],
+   "tone": "good",
+   "effects": [
+    {
+     "add": "good",
+     "value": 1
+    },
+    {
+     "add": "isolation",
+     "value": -1
+    }
+   ],
+   "chat": "aiperi",
+   "key": "free.f_aiperi_tell.say",
+   "reactions": [
+    {
+     "chat": "aiperi",
+     "from": "aiperi",
+     "key": "free.f_aiperi_tell.r0"
+    }
+   ],
+   "conseqKey": "free.f_aiperi_tell.c"
+  },
+  {
+   "id": "f_group_screen",
+   "ch": [
+    2
+   ],
+   "tone": "bad",
+   "effects": [
+    {
+     "add": "exposure",
+     "value": 3
+    }
+   ],
+   "chat": "group",
+   "key": "free.f_group_screen.say",
+   "reactions": [
+    {
+     "chat": "group",
+     "from": "kai",
+     "key": "free.f_group_screen.r0"
+    }
+   ],
+   "conseqKey": "free.f_group_screen.c"
+  },
+  {
+   "id": "f_group_ok",
+   "ch": [
+    2
+   ],
+   "tone": "bad",
+   "effects": [
+    {
+     "add": "isolation",
+     "value": 2
+    }
+   ],
+   "chat": "group",
+   "key": "free.f_group_ok.say",
+   "reactions": [
+    {
+     "chat": "group",
+     "from": "aya",
+     "key": "free.f_group_ok.r0"
+    }
+   ],
+   "conseqKey": "free.f_group_ok.c"
+  },
+  {
+   "id": "a_shot_group",
+   "ch": [
+    2
+   ],
+   "tone": "good",
+   "effects": [
+    {
+     "add": "good",
+     "value": 1
+    }
+   ],
+   "toastKey": "free.a_shot_group.toast",
+   "reactions": [],
+   "conseqKey": "free.a_shot_group.c"
+  }
+ ],
+ "conseq": {
+  "c1d:warn": {
+   "key": "conseq.c1d:warn",
+   "tone": "good"
+  },
+  "c1d:silent": {
+   "key": "conseq.c1d:silent",
+   "tone": "neutral"
+  },
+  "c1d:fill": {
+   "key": "conseq.c1d:fill",
+   "tone": "bad"
+  },
+  "c2d:erlan": {
+   "key": "conseq.c2d:erlan",
+   "tone": "good"
+  },
+  "c2d:agree": {
+   "key": "conseq.c2d:agree",
+   "tone": "bad"
+  },
+  "c2d:block": {
+   "key": "conseq.c2d:block",
+   "tone": "good"
+  },
+  "c3a:join": {
+   "key": "conseq.c3a:join",
+   "tone": "bad"
+  },
+  "c3a:no": {
+   "key": "conseq.c3a:no",
+   "tone": "good"
+  },
+  "c3call:tell": {
+   "key": "conseq.c3call:tell",
+   "tone": "good"
+  },
+  "c3call:ok": {
+   "key": "conseq.c3call:ok",
+   "tone": "neutral"
+  },
+  "c3b:leave": {
+   "key": "conseq.c3b:leave",
+   "tone": "good"
+  },
+  "c3b:obey": {
+   "key": "conseq.c3b:obey",
+   "tone": "bad"
+  }
+ },
+ "chapters": [
+  {
+   "id": "c1",
+   "num": 1,
+   "titleKey": "c1.title",
+   "goalKey": "c1.goal",
+   "beats": [
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "serious",
+     "key": "c1.say.1"
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "teacher",
+     "key": "c1.msg.2"
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "aibek",
+     "key": "c1.msg.3"
+    },
+    {
+     "kind": "msg",
+     "chat": "mama",
+     "from": "mama",
+     "key": "c1.msg.4"
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "think",
+     "key": "c1.say.5"
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "system",
+     "system": true,
+     "key": "c1.sys.6"
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "gyb",
+     "ev": "ev_scam_msg",
+     "senderHs": "sender",
+     "forward": "a_forward_scam",
+     "report": "a_report_scam",
+     "parts": [
+      {
+       "key": "c1.scam.7",
+       "hs": "money"
+      },
+      {
+       "key": "c1.scam.8",
+       "hs": "deadline"
+      },
+      {
+       "key": "c1.scam.9",
+       "hs": "link",
+       "opens": "ev_fake_site"
+      },
+      {
+       "key": "c1.scam.10",
+       "hs": "data"
+      }
+     ]
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "dinara",
+     "ev": "ev_dinara_msg",
+     "hs": "review",
+     "key": "c1.msg.11"
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "sanzhar",
+     "key": "c1.msg.12"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "alert",
+     "key": "c1.say.13"
+    },
+    {
+     "kind": "task",
+     "key": "c1.task.14",
+     "hints": [
+      "c1.hint.15",
+      "c1.hint.16",
+      "c1.hint.17"
+     ],
+     "until": {
+      "opened": "ev_fake_site"
+     },
+     "focus": [
+      "app:soz",
+      "chat:class",
+      "link:ev_fake_site"
+     ],
+     "apps": [
+      "soz"
+     ]
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "serious",
+     "key": "c1.say.18"
+    },
+    {
+     "kind": "task",
+     "key": "c1.task.19",
+     "hints": [
+      "c1.hint.20",
+      "c1.hint.21",
+      "c1.hint.22"
+     ],
+     "until": {
+      "marked": "ev_fake_site",
+      "gte": 2
+     },
+     "focus": [
+      "evmode"
+     ]
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "think",
+     "key": "c1.say.23"
+    },
+    {
+     "kind": "task",
+     "key": "c1.task.24",
+     "hints": [
+      "c1.hint.25",
+      "c1.hint.26",
+      "c1.hint.27"
+     ],
+     "until": {
+      "opened": "ev_official_site"
+     },
+     "focus": [
+      "app:search",
+      "suggest:0",
+      "result:ev_official_site"
+     ],
+     "apps": [
+      "search"
+     ]
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "alert",
+     "key": "c1.say.28"
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "sanzhar",
+     "key": "c1.msg.29"
+    },
+    {
+     "kind": "choice",
+     "cid": "c1d",
+     "key": "c1.ch.30",
+     "options": [
+      {
+       "id": "warn",
+       "icon": "📣",
+       "tone": "safe",
+       "effects": [
+        {
+         "set": "warned",
+         "value": 1
+        },
+        {
+         "add": "good",
+         "value": 1
+        }
+       ],
+       "goto": "c1_warn",
+       "key": "c1.opt.31"
+      },
+      {
+       "id": "silent",
+       "icon": "🤐",
+       "tone": "neutral",
+       "effects": [
+        {
+         "set": "silent1",
+         "value": 1
+        }
+       ],
+       "goto": "c1_silent",
+       "key": "c1.opt.32"
+      },
+      {
+       "id": "fill",
+       "icon": "📝",
+       "tone": "risky",
+       "effects": [
+        {
+         "set": "scammed",
+         "value": 1
+        }
+       ],
+       "goto": "c1_fill",
+       "key": "c1.opt.33"
+      }
+     ]
+    },
+    {
+     "id": "c1_warn",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "me",
+     "me": true,
+     "key": "c1.me.34"
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "meerim",
+     "key": "c1.msg.35"
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "sanzhar",
+     "key": "c1.msg.36"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "happy",
+     "key": "c1.say.37"
+    },
+    {
+     "kind": "jump",
+     "goto": "c1_board"
+    },
+    {
+     "id": "c1_silent",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "sanzhar",
+     "key": "c1.msg.38"
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "serious",
+     "key": "c1.say.39"
+    },
+    {
+     "kind": "jump",
+     "goto": "c1_board"
+    },
+    {
+     "id": "c1_fill",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "system",
+     "system": true,
+     "key": "c1.sys.40"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "serious",
+     "key": "c1.say.41"
+    },
+    {
+     "id": "c1_board",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "neutral",
+     "key": "c1.say.42"
+    },
+    {
+     "kind": "board",
+     "flag": "f_urgency",
+     "who": "akylai",
+     "key": "c1.board.43"
+    },
+    {
+     "kind": "board",
+     "flag": "f_free_money",
+     "who": "aktan",
+     "key": "c1.board.44"
+    },
+    {
+     "kind": "board",
+     "flag": "f_dinara_review",
+     "who": "akylai",
+     "key": "c1.board.45"
+    },
+    {
+     "kind": "board",
+     "flag": "f_parent_passport",
+     "who": "aktan",
+     "key": "c1.board.46"
+    },
+    {
+     "kind": "board",
+     "flag": "f_official_denial",
+     "who": "akylai",
+     "key": "c1.board.47"
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "alert",
+     "key": "c1.say.48"
+    },
+    {
+     "kind": "end"
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "num": 2,
+   "titleKey": "c2.title",
+   "goalKey": "c2.goal",
+   "beats": [
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "think",
+     "key": "c2.say.49"
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "timur",
+     "ev": "ev_timur_chat",
+     "hs": "opener",
+     "senderHs": "sender",
+     "key": "c2.msg.50"
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "alert",
+     "key": "c2.say.51"
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "timur",
+     "ev": "ev_timur_chat",
+     "hs": "flattery",
+     "key": "c2.msg.52"
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "timur",
+     "ev": "ev_timur_chat",
+     "hs": "lonely",
+     "key": "c2.msg.53"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "serious",
+     "key": "c2.say.54"
+    },
+    {
+     "kind": "task",
+     "key": "c2.task.55",
+     "hints": [
+      "c2.hint.56",
+      "c2.hint.57",
+      "c2.hint.58"
+     ],
+     "until": {
+      "opened": "ev_lenta_timur"
+     },
+     "focus": [
+      "app:lenta",
+      "post:p5"
+     ],
+     "apps": [
+      "lenta"
+     ]
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "think",
+     "key": "c2.say.59"
+    },
+    {
+     "kind": "task",
+     "key": "c2.task.60",
+     "hints": [
+      "c2.hint.61",
+      "c2.hint.62",
+      "c2.hint.63"
+     ],
+     "until": {
+      "opened": "ev_image_search"
+     },
+     "focus": [
+      "app:search",
+      "suggest:5",
+      "result:ev_image_search"
+     ],
+     "apps": [
+      "search"
+     ]
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "alert",
+     "key": "c2.say.64"
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "think",
+     "key": "c2.say.65"
+    },
+    {
+     "kind": "task",
+     "key": "c2.task.66",
+     "hints": [
+      "c2.hint.67",
+      "c2.hint.68",
+      "c2.hint.69"
+     ],
+     "until": {
+      "opened": "ev_lenta_dinara"
+     },
+     "focus": [
+      "app:lenta",
+      "post:p4"
+     ],
+     "apps": [
+      "lenta"
+     ]
+    },
+    {
+     "kind": "task",
+     "key": "c2.task.70",
+     "hints": [
+      "c2.hint.71",
+      "c2.hint.72",
+      "c2.hint.73"
+     ],
+     "until": {
+      "linked": [
+       "ev_lenta_dinara",
+       "ev_lenta_timur"
+      ]
+     },
+     "focus": [
+      "app:notes",
+      "tab:evidence",
+      "pick:ev_lenta_dinara",
+      "pick:ev_lenta_timur",
+      "connect"
+     ],
+     "apps": [
+      "notes"
+     ]
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "proud",
+     "key": "c2.say.74"
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "timur",
+     "ev": "ev_timur_chat",
+     "hs": "family",
+     "key": "c2.msg.75"
+    },
+    {
+     "kind": "choice",
+     "cid": "c2d",
+     "key": "c2.ch.76",
+     "options": [
+      {
+       "id": "erlan",
+       "icon": "📱",
+       "tone": "safe",
+       "effects": [
+        {
+         "set": "told",
+         "value": 1
+        },
+        {
+         "add": "good",
+         "value": 1
+        }
+       ],
+       "goto": "c2_erlan",
+       "key": "c2.opt.77"
+      },
+      {
+       "id": "agree",
+       "icon": "😔",
+       "tone": "risky",
+       "effects": [
+        {
+         "add": "isolation",
+         "value": 3
+        },
+        {
+         "set": "trust",
+         "value": 1
+        }
+       ],
+       "goto": "c2_agree",
+       "key": "c2.opt.78"
+      },
+      {
+       "id": "block",
+       "icon": "🚫",
+       "tone": "safe",
+       "effects": [
+        {
+         "set": "blocked",
+         "value": 1
+        },
+        {
+         "add": "good",
+         "value": 1
+        }
+       ],
+       "goto": "c2_block",
+       "key": "c2.opt.79"
+      }
+     ]
+    },
+    {
+     "id": "c2_erlan",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "erlan",
+     "from": "me",
+     "me": true,
+     "key": "c2.me.80"
+    },
+    {
+     "kind": "msg",
+     "chat": "erlan",
+     "from": "erlan",
+     "key": "c2.msg.81"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "happy",
+     "key": "c2.say.82"
+    },
+    {
+     "kind": "jump",
+     "goto": "c2_board"
+    },
+    {
+     "id": "c2_agree",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "me",
+     "me": true,
+     "key": "c2.me.83"
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "timur",
+     "key": "c2.msg.84"
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "serious",
+     "key": "c2.say.85"
+    },
+    {
+     "kind": "jump",
+     "goto": "c2_board"
+    },
+    {
+     "id": "c2_block",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "system",
+     "system": true,
+     "key": "c2.sys.86"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "happy",
+     "key": "c2.say.87"
+    },
+    {
+     "id": "c2_board",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "neutral",
+     "key": "c2.say.88"
+    },
+    {
+     "kind": "board",
+     "flag": "f_opener",
+     "who": "akylai",
+     "key": "c2.board.89"
+    },
+    {
+     "kind": "board",
+     "flag": "f_flattery",
+     "who": "aktan",
+     "key": "c2.board.90"
+    },
+    {
+     "kind": "board",
+     "flag": "f_lonely",
+     "who": "akylai",
+     "key": "c2.board.91"
+    },
+    {
+     "kind": "board",
+     "flag": "f_distance",
+     "who": "aktan",
+     "key": "c2.board.92"
+    },
+    {
+     "kind": "board",
+     "flag": "f_stock_photo",
+     "who": "akylai",
+     "key": "c2.board.93"
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "alert",
+     "key": "c2.say.94"
+    },
+    {
+     "kind": "end"
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "num": 3,
+   "titleKey": "c3.title",
+   "goalKey": "c3.goal",
+   "beats": [
+    {
+     "kind": "jump",
+     "goto": "c3_new",
+     "if": {
+      "var": "blocked",
+      "gte": 1
+     }
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "timur",
+     "ev": "ev_timur_chat",
+     "hs": "invite",
+     "key": "c3.msg.95"
+    },
+    {
+     "kind": "jump",
+     "goto": "c3_ask"
+    },
+    {
+     "id": "c3_new",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "system",
+     "system": true,
+     "key": "c3.sys.96"
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "timur",
+     "ev": "ev_timur_chat",
+     "hs": "invite",
+     "key": "c3.msg.97"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "alert",
+     "key": "c3.say.98"
+    },
+    {
+     "id": "c3_ask",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "timur",
+     "ev": "ev_timur_chat",
+     "hs": "secret",
+     "key": "c3.msg.99"
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "think",
+     "key": "c3.say.100"
+    },
+    {
+     "kind": "choice",
+     "cid": "c3a",
+     "key": "c3.ch.101",
+     "options": [
+      {
+       "id": "join",
+       "icon": "🚪",
+       "tone": "risky",
+       "effects": [
+        {
+         "set": "in_group",
+         "value": 1
+        }
+       ],
+       "key": "c3.opt.102"
+      },
+      {
+       "id": "no",
+       "icon": "✋",
+       "tone": "safe",
+       "effects": [
+        {
+         "set": "refused",
+         "value": 1
+        },
+        {
+         "add": "good",
+         "value": 1
+        }
+       ],
+       "key": "c3.opt.103"
+      }
+     ]
+    },
+    {
+     "kind": "jump",
+     "goto": "c3_inside",
+     "if": {
+      "var": "in_group",
+      "gte": 1
+     }
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "happy",
+     "key": "c3.say.104"
+    },
+    {
+     "id": "c3_inside",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "system",
+     "system": true,
+     "key": "c3.sys.105"
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "aya",
+     "ev": "ev_group_chat",
+     "hs": "welcome",
+     "key": "c3.msg.106"
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "kai",
+     "key": "c3.msg.107"
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "kai",
+     "ev": "ev_group_chat",
+     "hs": "us_them",
+     "key": "c3.msg.108"
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "think",
+     "key": "c3.say.109"
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "aya",
+     "ev": "ev_group_chat",
+     "hs": "secrecy",
+     "key": "c3.msg.110"
+    },
+    {
+     "kind": "task",
+     "key": "c3.task.111",
+     "hints": [
+      "c3.hint.112",
+      "c3.hint.113",
+      "c3.hint.114"
+     ],
+     "until": {
+      "marked": "ev_group_chat",
+      "gte": 2
+     },
+     "focus": [
+      "app:soz",
+      "chat:group",
+      "mark:ev_group_chat"
+     ],
+     "apps": [
+      "soz"
+     ]
+    },
+    {
+     "kind": "call",
+     "cid": "c3call",
+     "from": "mama",
+     "lines": [
+      "c3.call.115",
+      "c3.call.116"
+     ],
+     "options": [
+      {
+       "id": "tell",
+       "key": "c3.copt.117",
+       "effects": [
+        {
+         "set": "told",
+         "value": 1
+        },
+        {
+         "add": "good",
+         "value": 1
+        }
+       ],
+       "reply": "c3.crep.118"
+      },
+      {
+       "id": "ok",
+       "key": "c3.copt.119",
+       "effects": [
+        {
+         "add": "isolation",
+         "value": 1
+        }
+       ],
+       "reply": "c3.crep.120"
+      }
+     ]
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "kai",
+     "ev": "ev_group_chat",
+     "hs": "loyalty",
+     "key": "c3.msg.121"
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "veter",
+     "ev": "ev_group_chat",
+     "hs": "ten_min",
+     "key": "c3.msg.122"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "alert",
+     "key": "c3.say.123"
+    },
+    {
+     "kind": "choice",
+     "cid": "c3b",
+     "key": "c3.ch.124",
+     "options": [
+      {
+       "id": "leave",
+       "icon": "🚪",
+       "tone": "safe",
+       "effects": [
+        {
+         "set": "left",
+         "value": 1
+        },
+        {
+         "set": "told",
+         "value": 1
+        },
+        {
+         "add": "good",
+         "value": 1
+        }
+       ],
+       "goto": "c3_left",
+       "key": "c3.opt.125"
+      },
+      {
+       "id": "obey",
+       "icon": "🗑",
+       "tone": "risky",
+       "effects": [
+        {
+         "set": "obeyed",
+         "value": 1
+        },
+        {
+         "add": "isolation",
+         "value": 3
+        }
+       ],
+       "goto": "c3_obey",
+       "key": "c3.opt.126"
+      }
+     ],
+     "when": {
+      "var": "in_group",
+      "gte": 1
+     }
+    },
+    {
+     "kind": "jump",
+     "goto": "c3_board"
+    },
+    {
+     "id": "c3_left",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "system",
+     "system": true,
+     "key": "c3.sys.127"
+    },
+    {
+     "kind": "msg",
+     "chat": "erlan",
+     "from": "erlan",
+     "key": "c3.msg.128"
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "proud",
+     "key": "c3.say.129"
+    },
+    {
+     "kind": "jump",
+     "goto": "c3_board"
+    },
+    {
+     "id": "c3_obey",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "erlan",
+     "from": "system",
+     "system": true,
+     "key": "c3.sys.130"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "serious",
+     "key": "c3.say.131"
+    },
+    {
+     "id": "c3_board",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "board",
+     "flag": "f_love_bomb",
+     "who": "aktan",
+     "key": "c3.board.132"
+    },
+    {
+     "kind": "board",
+     "flag": "f_us_them",
+     "who": "akylai",
+     "key": "c3.board.133"
+    },
+    {
+     "kind": "board",
+     "flag": "f_secrecy",
+     "who": "aktan",
+     "key": "c3.board.134"
+    },
+    {
+     "kind": "board",
+     "flag": "f_loyalty",
+     "who": "akylai",
+     "key": "c3.board.135"
+    },
+    {
+     "kind": "board",
+     "flag": "f_ten_min",
+     "who": "aktan",
+     "key": "c3.board.136"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "think",
+     "key": "c3.say.137"
+    },
+    {
+     "kind": "end"
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "num": 4,
+   "titleKey": "c4.title",
+   "goalKey": "c4.goal",
+   "beats": [
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "neutral",
+     "key": "c4.say.138"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "think",
+     "key": "c4.say.139"
+    },
+    {
+     "kind": "scheme",
+     "key": "c4.scheme.140"
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "alert",
+     "key": "c4.say.141"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "serious",
+     "key": "c4.say.142"
+    },
+    {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "proud",
+     "key": "c4.say.143"
+    },
+    {
+     "kind": "final",
+     "key": "c4.final.144"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "happy",
+     "key": "c4.say.145"
+    },
+    {
+     "kind": "end"
+    }
+   ]
+  }
+ ],
+ "ranks": [
+  {
+   "id": "intern",
+   "key": "rank.intern",
+   "minScore": 0
+  },
+  {
+   "id": "detective",
+   "key": "rank.detective",
+   "minScore": 8
+  },
+  {
+   "id": "senior",
+   "key": "rank.senior",
+   "minScore": 14
+  },
+  {
+   "id": "chief",
+   "key": "rank.chief",
+   "minScore": 20
+  }
+ ],
+ "endings": [
+  {
+   "id": "hooked",
+   "tone": "risky",
+   "when": {
+    "var": "obeyed",
+    "gte": 1
+   },
+   "titleKey": "end.hooked.t",
+   "key": "end.hooked"
+  },
+  {
+   "id": "scammed",
+   "tone": "risky",
+   "when": {
+    "var": "scammed",
+    "gte": 1
+   },
+   "titleKey": "end.scammed.t",
+   "key": "end.scammed"
+  },
+  {
+   "id": "alone",
+   "tone": "mixed",
+   "when": {
+    "all": [
+     {
+      "var": "told",
+      "lte": 0
+     },
+     {
+      "var": "isolation",
+      "gte": 3
+     }
+    ]
+   },
+   "titleKey": "end.alone.t",
+   "key": "end.alone"
+  },
+  {
+   "id": "hero",
+   "tone": "safe",
+   "when": {
+    "all": [
+     {
+      "var": "warned",
+      "gte": 1
+     },
+     {
+      "var": "told",
+      "gte": 1
+     }
+    ]
+   },
+   "titleKey": "end.hero.t",
+   "key": "end.hero"
+  },
+  {
+   "id": "safe",
+   "tone": "safe",
+   "when": {
+    "all": []
+   },
+   "titleKey": "end.safe.t",
+   "key": "end.safe"
+  }
+ ]
+}

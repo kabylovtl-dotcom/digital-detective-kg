@@ -1,0 +1,141 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import caseJson from "../../content/case001/case.json";
+import type { Case, GameAction, GameState, Msg, Objective } from "../../engine/types";
+import type { StoryAction, StoryState } from "../story/types";
+import { freeAvailable } from "../story/engine";
+import { W } from "./useStory";
+import { t } from "../../i18n/i18n";
+import { Ctx, type GameCtx, type Route } from "../../phone/ctx";
+import { PhoneShell } from "../../phone/PhoneShell";
+import { HomeScreen } from "../../phone/HomeScreen";
+import { Notification } from "../../phone/Notification";
+import { Messenger } from "../../phone/apps/Messenger";
+import { Browser } from "../../phone/apps/Browser";
+import { Search } from "../../phone/apps/Search";
+import { Lenta } from "../../phone/apps/Lenta";
+import { Contacts } from "../../phone/apps/Contacts";
+import { Notes } from "../../phone/apps/Notes";
+import { Circle } from "../../phone/apps/Circle";
+import { Settings } from "../../phone/apps/Settings";
+import { typingDelay } from "../../engine/scheduler";
+import { sound } from "../../sound";
+
+const C0 = caseJson as unknown as Case;
+// В v2 телефон — только инструмент: никаких ответов-чипов и сюжетных узлов v1.
+const CBASE: Case = { ...C0, actions: [], nodes: [], objectives: [], chats: C0.chats.filter((c) => c.id !== "call").map((c) => ({ ...c, hidden: undefined })) };
+/** Свободные действия главы → «действия» телефона (кнопки сайта, меню сообщения, ответы на клавиатуре). */
+function caseFor(st: StoryState): Case {
+  const actions = freeAvailable(W, st).map((d) => ({ id: d.id, chat: d.chat, textKey: d.key ?? d.id, hidden: !d.chat, effects: [], toastKey: d.toastKey }));
+  return { ...CBASE, actions };
+}
+const MIN = 10; // «секунд» на игровую минуту — только для подписи времени
+const START: Record<number, number> = { 0: 0, 1: 45, 2: 105, 3: 610 };
+
+/** Переводит состояние истории в вид, понятный приложениям телефона из v1. */
+function facade(st: StoryState, shown: number): GameState {
+  const base = (START[st.ch] ?? 0) * MIN;
+  const messages: Msg[] = st.msgs.filter((m) => m.chat !== "call" && m.n <= shown).map((m, i) => ({
+    seq: m.n, chat: m.chat, from: m.from, t: base + i * MIN * 0.6, textKey: m.key, ev: m.ev, forward: m.forward, report: m.report, hs: m.hs, senderHs: m.senderHs, voice: m.voice, system: m.system, me: m.me,
+    parts: m.parts?.map((p) => ({ textKey: p.key, hs: p.hs, opens: p.opens })),
+  }));
+  const iso = st.vars.isolation ?? 0;
+  const vars: Record<string, number> = {
+    ...st.vars, timur_started: st.ch >= 1 ? 1 : 0, in_group: st.ch >= 2 && !st.vars.left ? 1 : 0, timur_blocked: st.vars.blocked ?? 0, filled: st.vars.filled ?? 0, submitted: st.vars.scammed ?? 0,
+    c_mama: Math.max(1, 6 - iso + (st.vars.told ? 2 : 0)), c_erlan: st.vars.obeyed ? 1 : Math.max(1, 6 - iso + (st.chosen.includes("c2d:erlan") ? 3 : 0)),
+    c_aiperi: 6 - Math.floor(iso / 2), c_class: st.vars.warned ? 7 : 3, c_teacher: 4, c_timur: st.vars.trust ? 7 : st.ch >= 1 ? 2 : 0, c_group: st.vars.in_group && !st.vars.left ? 7 : 0,
+  };
+  return {
+    caseId: "case001", elapsed: messages.at(-1)?.t ?? base, vars, opened: st.opened, unlocked: [], marked: st.marked, links: st.links,
+    decisions: st.vars.obeyed ? [{ nodeId: "n_group_4", choiceId: "delete", at: base }] : [], fired: [], firedTriggers: [], usedActions: (st.free ?? []).map((f) => f.id),
+    messages, pending: {}, praised: [], seq: st.n, lastActionAt: 0, finished: false,
+  };
+}
+
+export function PhoneV2({ st, act, focus, goalKey, onRevealDone, onNewEvidence }: { st: StoryState; act: (a: StoryAction) => void; focus: string[]; goalKey?: string; onRevealDone: (done: boolean) => void; onNewEvidence?: () => void }) {
+  const [route, setRoute] = useState<Route>(() => JSON.parse(sessionStorage.getItem("ddkg.v2.route") ?? '{"app":"home"}'));
+  const [stack, setStack] = useState<Route[]>(() => JSON.parse(sessionStorage.getItem("ddkg.v2.stack") ?? "[]"));
+  useEffect(() => { sessionStorage.setItem("ddkg.v2.route", JSON.stringify(route)); sessionStorage.setItem("ddkg.v2.stack", JSON.stringify(stack)); }, [route, stack]);
+  const [toastKey, setToastKey] = useState<string | null>(null);
+  const [notif, setNotif] = useState<Msg | null>(null);
+  const [shown, setShown] = useState(() => st.n); // после перезагрузки всё уже доставлено
+  const [typingChat, setTypingChat] = useState<string | null>(null);
+  const [readTo, setReadTo] = useState<Record<string, number>>({});
+  const routeRef = useRef(route); routeRef.current = route;
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current?.parentElement; if (!el) return;
+    const fit = () => { const r = el.getBoundingClientRect(); const k = Math.min((r.height - 24) / 852, (r.width - 24) / 393, 1.15); box.current?.style.setProperty("--k", String(Math.max(0.45, k))); };
+    fit(); const ro = new ResizeObserver(fit); ro.observe(el); return () => ro.disconnect();
+  }, []);
+
+  // Поочерёдная доставка: сначала пауза, чтобы прочитать предыдущее, потом «печатает…», потом сообщение
+  const pending = st.msgs.filter((m) => m.n > shown);
+  const textOf = (m: StoryState["msgs"][number]) => (m.parts ? m.parts.map((p) => t(p.key)).join(" ") : t(m.key ?? ""));
+  useEffect(() => {
+    onRevealDone(pending.length === 0);
+    if (!pending.length) return;
+    const m = pending[0];
+    const prev = st.msgs.find((x) => x.n === shown);
+    const read = prev && !prev.me ? Math.min(3800, Math.max(1300, textOf(prev).split(/\s+/).length * 260)) : 700;
+    if (m.me || m.system || m.chat === "call") { const h = setTimeout(() => setShown(m.n), m.me ? 300 : 900); return () => clearTimeout(h); }
+    let h2 = 0;
+    const h1 = window.setTimeout(() => {
+      setTypingChat(m.chat);
+      h2 = window.setTimeout(() => {
+        setTypingChat(null); setShown(m.n);
+        const here = routeRef.current.app === "soz" && routeRef.current.arg === m.chat;
+        if (!here) { const g = facade(st, m.n).messages.find((x) => x.seq === m.n); if (g) setNotif(g); }
+        navigator.vibrate?.(25); sound.notify();
+      }, Math.min(3400, Math.max(1200, textOf(m).length * 40)));
+    }, read);
+    return () => { clearTimeout(h1); clearTimeout(h2); };
+  }, [st.msgs.length, shown]);
+  useEffect(() => { if (!notif) return; const h = setTimeout(() => setNotif(null), 5000); return () => clearTimeout(h); }, [notif]);
+  useEffect(() => { if (!toastKey) return; const h = setTimeout(() => setToastKey(null), 2000); return () => clearTimeout(h); }, [toastKey]);
+
+  const s = useMemo(() => facade(st, shown), [st, shown]);
+  const dispatch = useCallback((a: GameAction) => {
+    if (a.type === "open") act({ type: "open", id: a.id });
+    else if (a.type === "mark") { act({ type: "mark", hs: a.hotspot }); onNewEvidence?.(); }
+    else if (a.type === "link") act({ type: "link", a: a.a, b: a.b });
+    else if (a.type === "act") act({ type: "free", id: a.id });
+  }, [act]);
+  const go = useCallback((r: Route) => { setStack((x) => [...x, routeRef.current]); setRoute(r); }, []);
+  const back = useCallback(() => setStack((x) => { setRoute(x.at(-1) ?? { app: "home" }); return x.slice(0, -1); }), []);
+  const home = () => { setStack([]); setRoute({ app: "home" }); };
+
+  const focusSet = new Set(focus);
+  const [backFocus, setBackFocus] = useState(false);
+  useEffect(() => {
+    const h = setTimeout(() => {
+      const any = !!document.querySelector(".hq-phone .screen .focus:not(.backbtn)");
+      const want = focus.length > 0 && !any && route.app !== "home";
+      if (want !== backFocus) setBackFocus(want);
+    }, 50);
+    return () => clearTimeout(h);
+  });
+
+  const ctx: GameCtx = {
+    c: caseFor(st), s, dispatch, route, go, back, toast: setToastKey,
+    visible: (chat) => s.messages.filter((m) => m.chat === chat),
+    typing: typingChat ? { [typingChat]: true } : {},
+    unread: (chat) => s.messages.filter((m) => m.chat === chat && !m.me && m.seq > (readTo[chat] ?? 0)).length,
+    markRead: (chat) => { const last = s.messages.filter((m) => m.chat === chat).at(-1)?.seq ?? 0; if ((readTo[chat] ?? 0) !== last) setReadTo((r) => ({ ...r, [chat]: last })); },
+    fx: (id) => ((id === "nav:back" ? backFocus : focusSet.has(id)) ? " focus" : ""),
+    sound: true, setSound: () => {},
+  };
+  const App = { home: HomeScreen, soz: Messenger, lenta: Lenta, browser: Browser, search: Search, contacts: Contacts, notes: Notes, circle: Circle, settings: Settings }[route.app];
+  const objective = goalKey ? ({ id: goalKey, textKey: goalKey, focus } as unknown as Objective) : undefined;
+  const islandTap = () => { const a = focus.find((f) => f.startsWith("app:"))?.slice(4); if (a) { setStack([{ app: "home" }]); setRoute({ app: a as Route["app"] }); } };
+  return (
+    <Ctx.Provider value={ctx}>
+      <div className="hq-phone" ref={box}>
+        <PhoneShell embedded light={route.app !== "home"} shake={false} net={null} objective={objective} onIsland={islandTap} onHome={home} inCall={false} onBack={route.app !== "home" ? back : undefined}>
+          <App key={route.app + (route.arg ?? "")} />
+          {notif && <Notification key={notif.seq} m={notif} onClose={() => setNotif(null)} />}
+          {toastKey && <div className="toast" role="status">{t(toastKey)}</div>}
+        </PhoneShell>
+      </div>
+    </Ctx.Provider>
+  );
+}

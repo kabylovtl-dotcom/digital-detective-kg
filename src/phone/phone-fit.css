@@ -1,0 +1,25 @@
+/* ===== Телефон подстраивается под реальную высоту экрана (container query) ===== */
+.phone { container-type: size; container-name: phone; }
+@container phone (min-height: 1px) {
+  .phone .home { padding: calc(48px + 1.4cqh) 5cqw 0; gap: 2cqh 0; grid-auto-rows: auto; align-content: start; }
+  .phone .widget2 { aspect-ratio: auto !important; height: min(170px, 17cqh); overflow: hidden; margin: 0 2cqw; padding: min(14px, 1.6cqh); border-radius: min(22px, 2.6cqh); }
+  .phone .widget2 .big { font-size: min(44px, 5cqh); }
+  .phone .widget2 .t, .phone .widget2 small, .phone .widget2 .ev, .phone .widget2 .wd { font-size: min(13px, 1.5cqh); }
+  .phone .appicon { font-size: clamp(10.5px, 1.9cqh, 12px); gap: .6cqh; }
+  .phone .appicon .ic { width: min(62px, 9.6cqh, 15.5cqw); height: min(62px, 9.6cqh, 15.5cqw); border-radius: min(14.5px, 1.7cqh); }
+  .phone .appicon .ic svg { width: 55%; height: 55%; }
+  .phone .dockbar { height: min(92px, 13cqh); bottom: min(20px, 2.4cqh); border-radius: min(34px, 4cqh); }
+  .phone .badge { min-width: min(24px, 2.8cqh); height: min(24px, 2.8cqh); font-size: min(14px, 1.6cqh); }
+  .phone .dots { bottom: calc(min(92px, 13cqh) + min(20px, 2.4cqh) + 1.2cqh); }
+  .phone .lock .time { font-size: min(96px, 11cqh); }
+  .phone .lock { padding-top: min(70px, 8cqh); }
+}
+/* вырезы под разные устройства */
+.island.no-island:not(.live) { opacity: 0; pointer-events: none; }
+.island.notch-mode:not(.live):not(.mini) { top: 0; width: 160px; height: 30px; border-radius: 0 0 20px 20px; }
+.punch { position: absolute; top: 14px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #000; box-shadow: 0 0 0 2px rgba(255,255,255,.05); z-index: 50; }
+/* Android: шрифт Roboto, статус-бар в стиле Android */
+.phone.os-android { font-family: Roboto, "Google Sans", system-ui, sans-serif; }
+.phone.os-android .statusbar { padding: 8px 20px 0 22px; height: 34px; font-size: 14px; font-weight: 500; }
+.phone.os-android .homebar { width: 110px; height: 4px; bottom: 6px; opacity: .7; }
+@container phone (max-height: 620px) { .phone .widget2 br, .phone .widget2 small:last-child { display: none; } .phone .dots { display: none; } }

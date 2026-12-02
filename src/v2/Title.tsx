@@ -1,0 +1,30 @@
+import { useState } from "react";
+import t from "../content/v2/prologue.ru.json";
+import { navigate } from "../nav";
+import { World3D, askGyro } from "./world/World3D";
+import { Chibi } from "./Hero";
+import "./v2.css";
+import "./hero.css";
+
+export default function Title() {
+  const [go, setGo] = useState(false);
+  const start = async () => { await askGyro(); setGo(true); setTimeout(() => navigate("/prologue"), 1400); };
+  return (
+    <div className={`v2 title3d${go ? " going" : ""}`}>
+      <World3D progress={0} current={-1} view={go ? "yurt" : "overview"} />
+      <div className="t-vignette" />
+      <div className="t-top">
+        <div className="logo3d"><span>DIGITAL</span><span>DETECTIVE</span></div>
+        <div className="tag">{t["title.tag"]}<small>{t["title.tagRu"]}</small></div>
+      </div>
+      <Chibi who="akylai" className="t-chibi l" />
+      <Chibi who="aktan" className="t-chibi r" />
+      <div className="t-bottom">
+        <button className="v2btn primary big" onClick={start}>{t["title.start"]}</button>
+        <button className="v2btn ghost" onClick={() => navigate("/host")}>{t["title.host"]}</button>
+        <div className="t-hint">{t["title.tilt"]}</div>
+      </div>
+      <div className="t-flash" />
+    </div>
+  );
+}

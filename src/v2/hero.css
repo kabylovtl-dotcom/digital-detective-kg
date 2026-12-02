@@ -1,0 +1,38 @@
+.hero2 { position: absolute; bottom: 0; height: 88%; aspect-ratio: .6; pointer-events: none; transition: filter .45s, opacity .45s, transform .5s cubic-bezier(.2,.9,.3,1); }
+.hero2.left { left: 2%; } .hero2.right { right: 2%; } .hero2.center { left: 50%; transform: translateX(-50%); }
+.hero2.dim { filter: brightness(.38) saturate(.55) blur(.6px); }
+.hero2.left.dim { transform: translateX(-4%) scale(.96); } .hero2.right.dim { transform: translateX(4%) scale(.96); }
+.hero2 img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; display: block; -webkit-user-drag: none; filter: drop-shadow(0 0 1px rgba(255,255,255,.35)) drop-shadow(0 12px 30px rgba(0,0,0,.45)); }
+.h-glow { position: absolute; inset: 8% -10% 10%; background: radial-gradient(50% 45% at 50% 35%, rgba(255,200,140,.35), transparent 70%); opacity: 0; transition: opacity .5s; }
+.hero2:not(.dim) .h-glow { opacity: 1; }
+.h-shadow { position: absolute; left: 15%; right: 15%; bottom: -2%; height: 6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); }
+.h-react, .h-breathe { width: 100%; height: 100%; transform-origin: 50% 100%; }
+.h-breathe { animation: breathe 4.2s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.006, 1.014) translateY(-.4%); } }
+.hero2.talk .h-breathe { animation: breathe 4.2s ease-in-out infinite, talk .42s ease-in-out infinite; }
+@keyframes talk { 50% { translate: 0 -.6%; } }
+/* реакции на эмоцию */
+.m-happy .h-react { animation: hop .55s cubic-bezier(.3,1.6,.5,1); }
+@keyframes hop { 30% { transform: translateY(-3.5%) scale(1.01); } 60% { transform: translateY(0) scale(1.02, .98); } }
+.m-alert .h-react { animation: jolt .45s cubic-bezier(.2,1.8,.4,1); }
+@keyframes jolt { 20% { transform: translateY(-2.5%) rotate(-1deg); } 45% { transform: translateX(1%) rotate(1deg); } }
+.m-think .h-react { animation: tilt 1.2s ease-in-out forwards; }
+@keyframes tilt { to { transform: rotate(-1.6deg) translateX(-1%); } }
+.m-serious .h-react { animation: lean .5s ease-out forwards; }
+@keyframes lean { to { transform: scale(1.035) translateY(1%); } }
+.m-proud .h-react { animation: proud .7s cubic-bezier(.3,1.5,.5,1) forwards; }
+@keyframes proud { 40% { transform: translateY(-2%) scale(1.02); } to { transform: scale(1.015); } }
+/* эмоции-значки в стиле аниме */
+.emote { position: absolute; top: 4%; right: 8%; display: flex; gap: 4px; font-weight: 900; }
+.emote span { display: inline-block; animation: emote .8s cubic-bezier(.2,1.6,.4,1) backwards; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+@keyframes emote { from { opacity: 0; transform: scale(.2) translateY(20px); } }
+.e-happy span, .e-proud span { font-size: clamp(22px, 4vh, 40px); color: #ffe58a; animation: emote .8s cubic-bezier(.2,1.6,.4,1) backwards, twinkle 1.6s ease-in-out infinite; }
+@keyframes twinkle { 50% { transform: scale(.7) rotate(20deg); opacity: .6; } }
+.e-alert { top: 0; right: 12%; } .e-alert span { font-size: clamp(48px, 9vh, 88px); color: #ff4d5e; -webkit-text-stroke: 3px #fff; paint-order: stroke; transform-origin: bottom; animation: emote .5s cubic-bezier(.2,2,.4,1) backwards, shakeE .25s 3 .5s; }
+@keyframes shakeE { 50% { rotate: 8deg; } }
+.e-think { top: 6%; right: 2%; background: #fff; color: #333; border-radius: 22px; padding: 2px 14px; } .e-think span { font-size: 34px; line-height: 1; animation: emote .5s backwards, dotb 1.2s infinite; }
+@keyframes dotb { 50% { transform: translateY(-5px); } }
+.e-serious span { font-size: clamp(26px, 5vh, 46px); }
+.chibi { position: absolute; pointer-events: none; animation: chibiBob 2.4s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
+@keyframes chibiBob { 50% { transform: translateY(-6%) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .hero2 *, .chibi { animation: none !important; } }
