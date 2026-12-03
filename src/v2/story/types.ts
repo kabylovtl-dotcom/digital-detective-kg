@@ -20,13 +20,16 @@ export type Beat = { id?: string } & (
   | { kind: "say"; who: Who; mood: Mood; key: string }
   | { kind: "msg"; chat: string; from: string; key?: string; forward?: string; report?: string; parts?: MsgPart[]; ev?: string; hs?: string; senderHs?: string; voice?: number; system?: boolean; me?: boolean; tid?: string; personal?: boolean; delay?: number; typing?: number; seen?: number; anx?: number; hist?: boolean; at?: string; img?: string; glitch?: number }
   | { kind: "task"; key: string; hints: [string, string, string]; until: Cond; focus: string[]; apps?: string[] }
-  | { kind: "choice"; cid: string; key: string; options: { id: string; key: string; icon: string; effects: Eff[]; goto?: string; tone?: "safe" | "risky" | "neutral"; reply?: string; warm?: boolean }[]; when?: Cond; pov?: boolean; chat?: string; tid?: string }
+  | { kind: "choice"; cid: string; key: string; options: { id: string; key: string; icon: string; effects: Eff[]; goto?: string; tone?: "safe" | "risky" | "neutral"; reply?: string; warm?: boolean; does?: string }[]; when?: Cond; pov?: boolean; chat?: string; tid?: string; ui?: "note" }
   | { kind: "pov"; key: string } // плашка «Сейчас ты — Нурс»: детективы уходят, подсказок нет
   | { kind: "rewind"; key: string } // перемотка: тот же чат, но с карточками тактик
   | { kind: "line"; key: string; silence?: number } // чёрный экран, одна строка, тишина
   | { kind: "lock"; at: string } // экран гаснет, телефон заблокирован, время на часах
   | { kind: "wait"; ms: number; until?: Cond } // ждём игрока (или таймаут — игра никогда не застревает)
   | { kind: "timurPhone"; key: string } // финал: 40 одинаковых чатов Тимура
+  | { kind: "outcall"; to: string } // исходящий звонок: гудки, сброс
+  | { kind: "writeNurs" } // финал: напиши Нурсу (текст нигде не хранится)
+  | { kind: "names" } // финал: кому ты напишешь в 23:47 (имена нигде не хранятся)
   | { kind: "call"; cid: string; from: string; lines: string[]; options: { id: string; key: string; effects: Eff[]; reply?: string }[] }
   | { kind: "jump"; if?: Cond; goto: string }
   | { kind: "set"; effects: Eff[] }
@@ -60,6 +63,7 @@ export type StoryState = {
   free: { id: string; ch: number }[]; // свободные действия игрока
   hintLevel: number; // 0..3 для текущей задачи
   finalActions?: string[];
+  hidden?: Record<string, number>; // чат → скрыть сообщения до n (удалил переписку); -1 — вышел из чата
   done: boolean;
   n: number;
 };

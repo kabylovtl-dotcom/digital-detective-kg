@@ -11,6 +11,7 @@ function thump(a: AudioContext, at: number, vol: number) {
 }
 let hum: { f: BiquadFilterNode; g: GainNode; mode: "cold" | "mech"; stop: () => void } | null = null;
 const ac = () => (ctx ??= new AudioContext());
+let rb: OscillatorNode | null = null;
 
 function tone(freq: number, dur: number, vol: number, type: OscillatorType = "sine") {
   try {
@@ -111,6 +112,19 @@ export const sound = {
       }
     } catch { /* нет звука */ }
   },
+  /** Длинный гудок исходящего звонка (425 Гц, 1 с). false — оборвать текущий. */
+  ringback(on = true) {
+    try { rb?.stop(); } catch { /* */ } rb = null;
+    if (!on || muted) return;
+    try {
+      const a = ac(), n = a.currentTime, o = a.createOscillator(), g = a.createGain();
+      o.frequency.value = 425; g.gain.setValueAtTime(0.0001, n); g.gain.exponentialRampToValueAtTime(0.08, n + 0.03);
+      g.gain.setValueAtTime(0.08, n + 0.97); g.gain.exponentialRampToValueAtTime(0.0001, n + 1.0);
+      o.connect(g).connect(a.destination); o.start(n); o.stop(n + 1.02); rb = o;
+    } catch { /* нет звука */ }
+  },
+  /** Сброс: три коротких «занято». */
+  busy() { if (!muted) [0, 330, 660].forEach((at) => setTimeout(() => tone(425, 0.18, 0.08), at)); },
   /** Тимур написал: гул на 2–3 с теплеет — фильтр открывается, звучит мягкий аккорд. На перемотке тот же жест, но глухо. */
   warm() {
     if (muted) return;

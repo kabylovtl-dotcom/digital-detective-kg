@@ -73,7 +73,7 @@ export function storyStep(w: World, prev: StoryState, a: StoryAction): StoryStat
     case "next":
       if (b.kind === "pov") { s.vars.pov = 1; advance(s); }
       else if (b.kind === "rewind") { s.vars.pov = 0; advance(s); }
-      else if (b.kind === "line" || b.kind === "timurPhone") advance(s);
+      else if (b.kind === "line" || b.kind === "timurPhone" || b.kind === "outcall" || b.kind === "writeNurs" || b.kind === "names") advance(s);
       else if (b.kind === "say" || b.kind === "board") { if (b.kind === "board" && !s.board.includes(b.flag)) s.board.push(b.flag); advance(s); }
       else if (b.kind === "end") {
         if (s.ch + 1 < w.story.chapters.length) { s.ch++; s.pc = 0; s.hintLevel = 0; } else s.done = true;
@@ -89,6 +89,7 @@ export function storyStep(w: World, prev: StoryState, a: StoryAction): StoryStat
       if (b.kind === "choice") {
         const o = b.options.find((x) => x.id === a.option); if (!o) break;
         s.chosen.push(`${b.cid}:${o.id}`); apply(s, o.effects);
+        if (o.does) { const [verb, chat] = o.does.split(":"); s.hidden = { ...s.hidden, [chat]: verb === "leave" ? -1 : s.n }; }
         if (o.reply && b.chat) s.msgs.push({ n: ++s.n, chat: b.chat, from: "me", key: o.reply, me: true, tid: b.tid, warm: o.warm });
         if (o.goto) jumpTo(w, s, o.goto); else advance(s);
       } else if (b.kind === "call") {
@@ -139,5 +140,5 @@ export function ending(w: World, s: StoryState) { return w.story.endings.find((e
 
 /** Перемотка: ровно те сообщения, что игрок видел в проходе «Ты — Нурс» (сообщения Тимура и свои ответы). */
 export function rewindItems(w: World, s: StoryState) {
-  return s.msgs.filter((m) => m.tid).map((m) => ({ ...m, tactic: m.me ? undefined : w.story.tactics?.[m.tid!] }));
+  return s.msgs.filter((m) => m.tid && m.chat === "timur").map((m) => ({ ...m, tactic: m.me ? undefined : w.story.tactics?.[m.tid!] }));
 }

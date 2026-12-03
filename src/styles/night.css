@@ -159,8 +159,8 @@
 @media (prefers-reduced-motion: reduce) { .glitch .n-glitch-l, .glitch .hq-phone .screen, .glitch .hq-phone .statusbar span:first-child, .glitch .hq-phone .tg-title b { animation: none !important; } }
 
 /* ---------- чёрная строка ---------- */
-.n-line { position: fixed; inset: 0; z-index: 300; background: #000; display: grid; place-items: center; padding: 32px; cursor: pointer; animation: nFade var(--n-t3) var(--n-ease); }
-.n-line p { max-width: 640px; text-align: center; font: 300 clamp(22px, 3.6vw, 34px)/1.45 var(--n-font); color: var(--n-tx-1); opacity: 0; transition: opacity 1600ms var(--n-ease); margin: 0; text-wrap: balance; }
+.n-line { position: fixed; inset: 0; z-index: 300; background: #000; display: grid; place-items: center; padding: 32px; cursor: pointer; animation: nFade var(--n-t1) var(--n-ease); }
+.n-line p { max-width: 640px; text-align: center; font: 300 clamp(22px, 3.6vw, 34px)/1.45 var(--n-font); color: var(--n-tx-1); opacity: 0; transition: opacity 1000ms var(--n-ease); margin: 0; text-wrap: balance; }
 .n-line p.on { opacity: 1; }
 .n-line small { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); color: var(--n-tx-3); font-size: 13px; letter-spacing: .08em; opacity: 0; transition: opacity var(--n-t3) var(--n-ease); }
 .n-line small.on { opacity: 1; }
@@ -228,3 +228,47 @@
 .night.hq .n-world { position: fixed; z-index: -1; opacity: .32; }
 /* текст титула читается поверх светящейся юрты */
 .n-title-in::before { content: ""; position: absolute; inset: -12% -30%; z-index: -1; background: radial-gradient(closest-side, rgba(5, 6, 10, .72), transparent); }
+
+/* ---------- исходящий звонок: гудки и сброс ---------- */
+.n-call { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(7, 8, 12, .96); animation: nFade var(--n-t1) var(--n-ease) backwards; }
+.n-call-av { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; font: 300 40px/1 var(--n-font); color: var(--n-tx-2); background: var(--n-bg-3); border: 1px solid var(--n-line); }
+.n-call h2 { margin: 8px 0 0; font: 400 26px/1.2 var(--n-font); color: var(--n-tx-1); }
+.n-call-st { font: 15px/1.4 var(--n-font); color: var(--n-tx-2); min-height: 21px; }
+.n-call-st.off { color: var(--n-alarm); }
+.n-call-end { margin-top: 64px; width: 68px; height: 68px; border-radius: 50%; border: 0; background: var(--n-alarm); color: #fff; font-size: 26px; cursor: pointer; }
+.n-call small { color: var(--n-tx-3); font-size: 12px; }
+
+/* ---------- заметки: Нурс пишет сам себе ---------- */
+.n-note { position: fixed; inset: 0; z-index: 55; display: grid; place-items: end center; padding: 16px; background: linear-gradient(transparent 30%, rgba(7, 8, 12, .85)); }
+.n-note-pad { width: min(420px, 100%); background: #15140f; border: 1px solid #2a2618; border-radius: 16px; padding: 18px 20px 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .7); animation: nFade var(--n-t1) var(--n-ease) backwards; }
+.n-note-h { color: #c9a24a; font: 600 13px/1 var(--n-font); letter-spacing: .02em; margin-bottom: 10px; }
+.n-note h2 { margin: 0 0 12px; font: 500 19px/1.35 var(--n-font); color: #ece6d6; }
+.n-note-opts { display: flex; flex-direction: column; }
+.n-note-opts button { text-align: left; padding: 11px 0; background: none; border: 0; border-top: 1px solid #2a2618; color: #d8d1bf; font: 16px/1.4 var(--n-font); cursor: pointer; }
+.n-note-opts button:last-child { color: var(--n-tx-2); }
+.n-note small { display: block; margin-top: 8px; color: #6d6650; font-size: 12px; }
+
+/* ---------- «Напиши Нурсу» ---------- */
+.n-wn, .n-names { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; background: rgba(7, 8, 12, .97); animation: nFade var(--n-t1) var(--n-ease) backwards; }
+.n-wn-phone { width: min(380px, 100%); background: var(--n-bg-1); border: 1px solid var(--n-line); border-radius: 22px; overflow: hidden; }
+.n-wn-top { display: flex; flex-direction: column; align-items: center; padding: 12px; border-bottom: 1px solid var(--n-line); }
+.n-wn-top b { font: 600 16px/1.2 var(--n-font); }
+.n-wn-top small { color: var(--n-tx-2); font-size: 12px; }
+.n-wn-body { min-height: 150px; padding: 16px 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.n-wn-b { align-self: flex-end; max-width: 80%; background: #2b5278; color: #fff; padding: 8px 12px; border-radius: 16px 16px 4px 16px; font: 15px/1.4 var(--n-font); white-space: pre-wrap; word-break: break-word; transition: opacity 2.4s var(--n-ease), filter 2.4s var(--n-ease); }
+.n-wn-b i { font-style: normal; font-size: 11px; opacity: .7; margin-left: 8px; }
+.n-wn-b.fade { opacity: 0; filter: blur(6px); }
+.n-wn-typing { align-self: flex-start; display: flex; gap: 4px; padding: 10px 12px; background: var(--n-bg-3); border-radius: 16px 16px 16px 4px; }
+.n-wn-typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--n-tx-2); animation: nDot 1.2s infinite; }
+.n-wn-typing i:nth-child(2) { animation-delay: .2s; } .n-wn-typing i:nth-child(3) { animation-delay: .4s; }
+@keyframes nDot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+.n-wn-in { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-top: 1px solid var(--n-line); }
+.n-wn-in textarea, .n-names input { background: var(--n-bg-2); color: var(--n-tx-1); border: 1px solid var(--n-line); border-radius: 12px; font: 16px/1.5 var(--n-font); padding: 10px 12px; resize: none; }
+.n-wn-note { color: var(--n-tx-2); font-size: 14px; text-align: center; max-width: 340px; margin: 0; }
+
+/* ---------- «Кому ты напишешь в 23:47?» ---------- */
+.n-names h2 { margin: 0; font: 400 24px/1.3 var(--n-font); text-align: center; max-width: 420px; }
+.n-names > p { margin: 0 0 6px; color: var(--n-tx-2); font-size: 14px; text-align: center; max-width: 380px; }
+.n-names-row { display: flex; align-items: center; gap: 10px; width: min(360px, 100%); }
+.n-names-row span { color: var(--n-tx-3); font: 13px/1 var(--n-font); font-variant-numeric: tabular-nums; }
+.n-names-row input { flex: 1; }

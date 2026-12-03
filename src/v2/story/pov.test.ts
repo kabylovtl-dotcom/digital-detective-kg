@@ -15,24 +15,26 @@ const W: World = { story: storyJson as unknown as Story, flags: (caseJson as any
 const ru = { ...ruStory, ...ruPro, ...ruNight } as Record<string, string>;
 const langs = { ru, ky: ky as Record<string, string>, en: en as Record<string, string> };
 const ch2 = W.story.chapters.find((c) => c.id === "c2")!;
-const timurMsgs = ch2.beats.filter((b): b is Extract<Beat, { kind: "msg" }> => b.kind === "msg" && !!b.tid && b.from === "timur");
+const timurMsgs = W.story.chapters.flatMap((c) => c.beats).filter((b): b is Extract<Beat, { kind: "msg" }> => b.kind === "msg" && !!b.tid && b.from === "timur");
 
-function auto(s: StoryState, pickWarm = false): StoryState {
+const NOTE = ["skip", "home", "school", "friends"];
+function auto(s: StoryState, pickWarm = false, heard = 0): StoryState {
   const b = beat(W, s)!;
+  if (b?.kind === "choice" && b.ui === "note") return storyStep(W, s, { type: "choose", option: NOTE[heard] });
   if (s.vars.locked) return storyStep(W, s, { type: "unlock" });
   if (b.kind === "wait") return storyStep(W, s, { type: "timeout" });
   if (b.kind === "choice") { const o = (b.options as any[]).find((x) => (pickWarm ? x.warm : !x.reply)) ?? b.options[0]; return storyStep(W, s, { type: "choose", option: o.id }); }
   return storyStep(W, s, { type: "next" });
 }
 function toRewind(heard: number, warm: boolean) {
-  let s = initStory(); s.vars.heard = heard; s = storyStep(W, s, { type: "sync" });
-  for (let g = 0; g < 500 && beat(W, s)?.kind !== "rewind"; g++) s = auto(s, warm);
+  let s = storyStep(W, initStory(), { type: "sync" });
+  for (let g = 0; g < 500 && beat(W, s)?.kind !== "rewind"; g++) s = auto(s, warm, heard);
   return s;
 }
 
 describe("один чат дважды", () => {
   it("у каждого сообщения Тимура есть тактика, и она переведена на 3 языка", () => {
-    expect(new Set(timurMsgs.map((m) => m.tid))).toEqual(new Set(["t1", "t2", "t3", "t4", "t5", "t6"]));
+    expect(new Set(timurMsgs.map((m) => m.tid))).toEqual(new Set(["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9"]));
     for (const m of timurMsgs) {
       const tac = W.story.tactics?.[m.tid!]; expect(tac, m.tid).toBeTruthy();
       for (const [l, d] of Object.entries(langs)) { expect(d[tac!], `${l}:${tac}`).toBeTruthy(); expect(d[tac + ".d"], `${l}:${tac}.d`).toBeTruthy(); expect(d[m.key!], `${l}:${m.key}`).toBeTruthy(); }
@@ -50,9 +52,9 @@ describe("один чат дважды", () => {
   it("перемотка показывает ровно те сообщения, что были в проходе 1", () => {
     for (const warm of [true, false]) {
       const s = toRewind(2, warm);
-      const pass1 = s.msgs.filter((m) => m.chat === "timur");
+      const pass1 = s.msgs.filter((m) => m.chat === "timur" && m.tid);
       expect(rewindItems(W, s).map((m) => m.n)).toEqual(pass1.map((m) => m.n));
-      expect(rewindItems(W, s).filter((m) => !m.me)).toHaveLength(6);
+      expect(rewindItems(W, s).filter((m) => !m.me)).toHaveLength(9);
       expect(rewindItems(W, s).filter((m) => m.me && m.warm).length).toBe(warm ? 6 : 0);
       expect(storyStep(W, s, { type: "next" }).vars.pov).toBe(0);
     }

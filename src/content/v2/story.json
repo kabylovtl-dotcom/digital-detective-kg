@@ -3,10 +3,10 @@
  "conseq": {},
  "chapters": [
   {
-   "id": "c2",
-   "num": 2,
-   "titleKey": "n2.title",
-   "goalKey": "n2.title",
+   "id": "c1",
+   "num": 1,
+   "titleKey": "n1.title",
+   "goalKey": "n1.title",
    "beats": [
     {
      "kind": "set",
@@ -20,7 +20,7 @@
     {
      "kind": "line",
      "key": "n.line.yours",
-     "silence": 1500
+     "silence": 600
     },
     {
      "kind": "msg",
@@ -53,69 +53,270 @@
     {
      "kind": "msg",
      "chat": "class",
+     "from": "aibek",
+     "key": "n.cls.0",
+     "hist": true,
+     "at": "23:31"
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "meerim",
+     "key": "n.cls.00",
+     "hist": true,
+     "at": "23:33"
+    },
+    {
+     "kind": "choice",
+     "cid": "c1papa",
+     "key": "c2.r.q",
+     "pov": true,
+     "chat": "papa",
+     "options": [
+      {
+       "id": "send",
+       "icon": "💬",
+       "key": "n.c1.papa.send",
+       "effects": [
+        {
+         "set": "wrote_papa",
+         "value": 1
+        }
+       ],
+       "reply": "c2.p.me3"
+      },
+      {
+       "id": "silent",
+       "icon": "💬",
+       "key": "n.c1.papa.no",
+       "effects": [
+        {
+         "add": "silent",
+         "value": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "choice",
+     "cid": "c1call",
+     "key": "c2.r.q",
+     "pov": true,
+     "chat": "papa",
+     "options": [
+      {
+       "id": "call",
+       "icon": "💬",
+       "key": "n.c1.call.yes",
+       "effects": [
+        {
+         "set": "called",
+         "value": 1
+        }
+       ],
+       "goto": "c1_call"
+      },
+      {
+       "id": "no",
+       "icon": "💬",
+       "key": "n.c1.call.no",
+       "effects": [],
+       "goto": "c1_class"
+      }
+     ]
+    },
+    {
+     "id": "c1_call",
+     "kind": "outcall",
+     "to": "papa"
+    },
+    {
+     "id": "c1_class",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "choice",
+     "cid": "c1draw",
+     "key": "c2.r.q",
+     "pov": true,
+     "chat": "class",
+     "options": [
+      {
+       "id": "send",
+       "icon": "💬",
+       "key": "n.c1.draw.send",
+       "effects": [
+        {
+         "set": "sent_draw",
+         "value": 1
+        }
+       ],
+       "goto": "c1_sent"
+      },
+      {
+       "id": "no",
+       "icon": "💬",
+       "key": "n.c1.draw.no",
+       "effects": [],
+       "goto": "c1_unsent"
+      }
+     ]
+    },
+    {
+     "id": "c1_sent",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
      "from": "me",
      "me": true,
      "key": "n.cls.me",
      "img": "drawing",
-     "hist": true,
-     "at": "23:44"
+     "at": "23:49",
+     "delay": 300
+    },
+    {
+     "kind": "jump",
+     "goto": "c1_mock"
+    },
+    {
+     "id": "c1_unsent",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "class",
+     "from": "sanzhar",
+     "key": "n.cls.found",
+     "img": "drawing",
+     "at": "23:51",
+     "delay": 2200,
+     "typing": 900
+    },
+    {
+     "id": "c1_mock",
+     "kind": "set",
+     "effects": []
     },
     {
      "kind": "msg",
      "chat": "class",
      "from": "aibek",
      "key": "n.cls.1",
-     "hist": true,
-     "at": "23:45"
-    },
-    {
-     "kind": "msg",
-     "chat": "papa",
-     "from": "me",
-     "me": true,
-     "key": "c2.p.me3",
-     "at": "23:47",
-     "delay": 2500,
-     "seen": 9000
+     "delay": 1400,
+     "typing": 500
     },
     {
      "kind": "msg",
      "chat": "class",
      "from": "meerim",
      "key": "n.cls.2",
-     "delay": 5000,
-     "typing": 900
+     "delay": 1200,
+     "typing": 700
     },
     {
      "kind": "msg",
      "chat": "class",
      "from": "sanzhar",
      "key": "n.cls.3",
-     "delay": 3500,
-     "typing": 1100
+     "delay": 1300,
+     "typing": 800
     },
     {
      "kind": "msg",
      "chat": "class",
      "from": "aibek",
      "key": "n.cls.4",
-     "delay": 4500,
-     "typing": 700,
+     "delay": 1400,
+     "typing": 600,
      "glitch": 1
     },
     {
-     "kind": "wait",
-     "ms": 45000,
-     "until": {
-      "all": [
-       {
-        "opened": "chat:class"
-       },
-       {
-        "opened": "chat:papa"
-       }
-      ]
-     }
+     "kind": "choice",
+     "cid": "c1note",
+     "key": "intro.note.q",
+     "pov": true,
+     "ui": "note",
+     "options": [
+      {
+       "id": "home",
+       "icon": "🏠",
+       "key": "intro.note.h1",
+       "effects": [
+        {
+         "set": "heard",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "id": "school",
+       "icon": "🏫",
+       "key": "intro.note.h2",
+       "effects": [
+        {
+         "set": "heard",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "id": "friends",
+       "icon": "👥",
+       "key": "intro.note.h3",
+       "effects": [
+        {
+         "set": "heard",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "id": "skip",
+       "icon": "·",
+       "key": "intro.note.h0",
+       "effects": [
+        {
+         "set": "heard",
+         "value": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "line",
+     "key": "n.c1.end",
+     "silence": 500
+    },
+    {
+     "kind": "end"
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "num": 2,
+   "titleKey": "n2.title",
+   "goalKey": "n2.title",
+   "beats": [
+    {
+     "kind": "set",
+     "effects": [
+      {
+       "set": "pov",
+       "value": 1
+      }
+     ]
     },
     {
      "kind": "lock",
@@ -127,7 +328,7 @@
      "from": "timur",
      "key": "c2.t1",
      "tid": "t1",
-     "delay": 3500,
+     "delay": 2000,
      "typing": 400,
      "ev": "ev_timur_chat",
      "hs": "opener",
@@ -227,8 +428,8 @@
      "from": "timur",
      "key": "c2.t2.none",
      "tid": "t2",
-     "delay": 1100,
-     "typing": 1500,
+     "delay": 600,
+     "typing": 1100,
      "ev": "ev_timur_chat",
      "hs": "lonely",
      "glitch": 1,
@@ -245,8 +446,8 @@
      "from": "timur",
      "key": "c2.t2.home",
      "tid": "t2",
-     "delay": 1100,
-     "typing": 1500,
+     "delay": 600,
+     "typing": 1100,
      "ev": "ev_timur_chat",
      "hs": "lonely",
      "personal": true,
@@ -264,8 +465,8 @@
      "from": "timur",
      "key": "c2.t2.school",
      "tid": "t2",
-     "delay": 1100,
-     "typing": 1500,
+     "delay": 600,
+     "typing": 1100,
      "ev": "ev_timur_chat",
      "hs": "lonely",
      "personal": true,
@@ -283,8 +484,8 @@
      "from": "timur",
      "key": "c2.t2.friends",
      "tid": "t2",
-     "delay": 1100,
-     "typing": 1500,
+     "delay": 600,
+     "typing": 1100,
      "ev": "ev_timur_chat",
      "hs": "lonely",
      "personal": true,
@@ -348,8 +549,8 @@
      "from": "timur",
      "key": "c2.t3",
      "tid": "t3",
-     "delay": 1100,
-     "typing": 1500,
+     "delay": 600,
+     "typing": 1100,
      "ev": "ev_timur_chat",
      "hs": "flattery",
      "glitch": 1,
@@ -407,8 +608,8 @@
      "from": "timur",
      "key": "c2.t4",
      "tid": "t4",
-     "delay": 1100,
-     "typing": 1500,
+     "delay": 600,
+     "typing": 1100,
      "ev": "ev_timur_chat",
      "glitch": 2,
      "at": "00:19"
@@ -465,8 +666,8 @@
      "from": "timur",
      "key": "c2.t5",
      "tid": "t5",
-     "delay": 1100,
-     "typing": 1500,
+     "delay": 600,
+     "typing": 1100,
      "ev": "ev_timur_chat",
      "glitch": 2,
      "at": "00:23"
@@ -523,8 +724,8 @@
      "from": "timur",
      "key": "c2.t6",
      "tid": "t6",
-     "delay": 1100,
-     "typing": 1500,
+     "delay": 600,
+     "typing": 1100,
      "ev": "ev_timur_chat",
      "glitch": 3,
      "at": "00:27"
@@ -578,9 +779,367 @@
     {
      "kind": "line",
      "key": "n.c2.end",
-     "silence": 2500
+     "silence": 500
     },
     {
+     "kind": "end"
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "num": 3,
+   "titleKey": "n3.title",
+   "goalKey": "n3.title",
+   "beats": [
+    {
+     "kind": "set",
+     "effects": [
+      {
+       "set": "pov",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "timur",
+     "key": "n.c3.t7",
+     "delay": 1200,
+     "typing": 1100,
+     "ev": "ev_timur_chat",
+     "at": "00:52",
+     "tid": "t7",
+     "glitch": 1
+    },
+    {
+     "kind": "choice",
+     "cid": "c3del",
+     "key": "c2.r.q",
+     "pov": true,
+     "chat": "timur",
+     "options": [
+      {
+       "id": "del",
+       "icon": "💬",
+       "key": "n.c3.del.yes",
+       "effects": [
+        {
+         "set": "deleted",
+         "value": 1
+        }
+       ],
+       "does": "delete:timur"
+      },
+      {
+       "id": "no",
+       "icon": "💬",
+       "key": "n.c3.del.no",
+       "effects": [
+        {
+         "add": "cool",
+         "value": 1
+        }
+       ],
+       "reply": "n.c3.del.no.r"
+      },
+      {
+       "id": "silent",
+       "icon": "💬",
+       "key": "c2.r1.silent",
+       "effects": [
+        {
+         "add": "silent",
+         "value": 1
+        }
+       ]
+      }
+     ],
+     "tid": "t7"
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "timur",
+     "key": "n.c3.t8",
+     "delay": 600,
+     "typing": 1100,
+     "ev": "ev_timur_chat",
+     "at": "00:58",
+     "tid": "t8",
+     "glitch": 1
+    },
+    {
+     "kind": "choice",
+     "cid": "c3leave",
+     "key": "c2.r.q",
+     "pov": true,
+     "chat": "timur",
+     "options": [
+      {
+       "id": "leave",
+       "icon": "💬",
+       "key": "n.c3.leave.yes",
+       "effects": [
+        {
+         "set": "left_class",
+         "value": 1
+        }
+       ],
+       "does": "leave:class"
+      },
+      {
+       "id": "no",
+       "icon": "💬",
+       "key": "n.c3.leave.no",
+       "effects": [
+        {
+         "add": "cool",
+         "value": 1
+        }
+       ],
+       "reply": "n.c3.leave.no.r"
+      },
+      {
+       "id": "silent",
+       "icon": "💬",
+       "key": "c2.r1.silent",
+       "effects": [
+        {
+         "add": "silent",
+         "value": 1
+        }
+       ]
+      }
+     ],
+     "tid": "t8"
+    },
+    {
+     "kind": "msg",
+     "chat": "mama",
+     "from": "mama",
+     "key": "n.c3.mama",
+     "at": "01:20",
+     "delay": 2200,
+     "typing": 1800
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "timur",
+     "key": "n.c3.t9",
+     "delay": 400,
+     "typing": 700,
+     "ev": "ev_timur_chat",
+     "at": "01:20",
+     "tid": "t9",
+     "glitch": 2
+    },
+    {
+     "kind": "choice",
+     "cid": "c3mama",
+     "key": "c2.r.q",
+     "pov": true,
+     "chat": "mama",
+     "options": [
+      {
+       "id": "fine",
+       "icon": "💬",
+       "key": "n.c3.mama.fine",
+       "effects": [],
+       "reply": "n.c3.mama.fine"
+      },
+      {
+       "id": "talk",
+       "icon": "💬",
+       "key": "n.c3.mama.talk",
+       "effects": [
+        {
+         "set": "told",
+         "value": 1
+        }
+       ],
+       "reply": "n.c3.mama.talk"
+      },
+      {
+       "id": "silent",
+       "icon": "💬",
+       "key": "n.c3.mama.no",
+       "effects": [
+        {
+         "add": "silent",
+         "value": 1
+        }
+       ]
+      }
+     ],
+     "tid": "t9"
+    },
+    {
+     "kind": "msg",
+     "chat": "timur",
+     "from": "timur",
+     "key": "n.c3.invite",
+     "delay": 600,
+     "typing": 1100,
+     "ev": "ev_timur_chat",
+     "at": "01:31",
+     "glitch": 2
+    },
+    {
+     "kind": "choice",
+     "cid": "c3join",
+     "key": "c2.r.q",
+     "pov": true,
+     "chat": "timur",
+     "options": [
+      {
+       "id": "join",
+       "icon": "💬",
+       "key": "n.c3.join.yes",
+       "effects": [
+        {
+         "set": "joined",
+         "value": 1
+        }
+       ],
+       "goto": "c3_in"
+      },
+      {
+       "id": "no",
+       "icon": "💬",
+       "key": "n.c3.join.no",
+       "effects": [
+        {
+         "add": "cool",
+         "value": 1
+        }
+       ],
+       "reply": "n.c3.join.no.r"
+      },
+      {
+       "id": "silent",
+       "icon": "💬",
+       "key": "c2.r1.silent",
+       "effects": [
+        {
+         "add": "silent",
+         "value": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "system",
+     "system": true,
+     "key": "n.c3.added",
+     "at": "01:38",
+     "delay": 2500
+    },
+    {
+     "kind": "jump",
+     "goto": "c3_group"
+    },
+    {
+     "id": "c3_in",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "system",
+     "system": true,
+     "key": "n.c3.joined",
+     "at": "01:32",
+     "delay": 400
+    },
+    {
+     "id": "c3_group",
+     "kind": "set",
+     "effects": []
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "aya",
+     "key": "c3.msg.106",
+     "delay": 900,
+     "typing": 900
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "kai",
+     "key": "c3.msg.107",
+     "delay": 1000,
+     "typing": 900
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "kai",
+     "key": "c3.msg.108",
+     "delay": 1200,
+     "typing": 1000,
+     "anx": 1,
+     "glitch": 2
+    },
+    {
+     "kind": "msg",
+     "chat": "group",
+     "from": "aya",
+     "key": "c3.msg.110",
+     "delay": 1200,
+     "typing": 1000,
+     "anx": 2,
+     "glitch": 3
+    },
+    {
+     "kind": "msg",
+     "chat": "papa",
+     "from": "papa",
+     "key": "n.c3.papa",
+     "voice": 6,
+     "at": "02:04",
+     "delay": 4000,
+     "typing": 2500
+    },
+    {
+     "kind": "wait",
+     "ms": 14000,
+     "until": {
+      "opened": "chat:papa:2"
+     }
+    },
+    {
+     "kind": "jump",
+     "if": {
+      "opened": "chat:papa:2"
+     },
+     "goto": "c3_heard"
+    },
+    {
+     "kind": "line",
+     "key": "n.c3.end.no",
+     "silence": 1200
+    },
+    {
+     "kind": "jump",
+     "goto": "c3_end"
+    },
+    {
+     "id": "c3_heard",
+     "kind": "line",
+     "key": "n.c3.end.yes",
+     "silence": 1200
+    },
+    {
+     "id": "c3_end",
      "kind": "end"
     }
    ]
@@ -633,9 +1192,27 @@
      "key": "n.fin.a4"
     },
     {
+     "kind": "say",
+     "who": "aktan",
+     "mood": "neutral",
+     "key": "n.fin.a5"
+    },
+    {
+     "kind": "writeNurs"
+    },
+    {
+     "kind": "say",
+     "who": "akylai",
+     "mood": "think",
+     "key": "n.fin.a6"
+    },
+    {
+     "kind": "names"
+    },
+    {
      "kind": "line",
      "key": "n.fin.last",
-     "silence": 2500
+     "silence": 1200
     },
     {
      "kind": "end"
@@ -651,6 +1228,16 @@
   }
  ],
  "endings": [
+  {
+   "id": "talked",
+   "tone": "safe",
+   "when": {
+    "var": "told",
+    "gte": 1
+   },
+   "titleKey": "n.end.talked.t",
+   "key": "n.end.talked"
+  },
   {
    "id": "warm",
    "tone": "mixed",
@@ -697,6 +1284,9 @@
   "t3": "tac.t3",
   "t4": "tac.t4",
   "t5": "tac.t5",
-  "t6": "tac.t6"
+  "t6": "tac.t6",
+  "t7": "tac.t7",
+  "t8": "tac.t8",
+  "t9": "tac.t9"
  }
 }

@@ -18,6 +18,7 @@ import { Pause } from "../night/Pause";
 import { warmthOf } from "../night/fx";
 import { Line } from "../night/Line";
 import { TimurPhone } from "../night/TimurPhone";
+import { OutCall, NoteSheet, WriteNurs, Names } from "../night/Finale";
 import { check } from "../story/engine";
 import { Hero, type HeroMood } from "../Hero";
 import { World3D, isMobile } from "../world/World3D";
@@ -32,7 +33,7 @@ const flagDef = (id: string) => C.flags.find((f) => f.id === id)!;
 
 function useTypewriter(text: string) {
   const [n, setN] = useState(0);
-  useEffect(() => { setN(0); const h = setInterval(() => setN((x) => { if (x >= text.length) return x; if (x % 4 === 0) sfx.tick(); return x + 1; }), 30); return () => clearInterval(h); }, [text]);
+  useEffect(() => { setN(0); const h = setInterval(() => setN((x) => { if (x >= text.length) return x; if (x % 4 === 0) sfx.tick(); return x + 1; }), 22); return () => clearInterval(h); }, [text]);
   return { shown: text.slice(0, n), done: n >= text.length, finish: () => setN(text.length) };
 }
 
@@ -159,10 +160,10 @@ function PovCard({ text, onGo }: { text: string; onGo: () => void }) {
 }
 /** Ответ Нурса в проходе 1: варианты как подсказки клавиатуры, «промолчать» всегда есть. Ничего не оценивается. */
 function Reply({ st, b, onPick }: { st: StoryState; b: Extract<Beat, { kind: "choice" }>; onPick: (id: string) => void }) {
-  const last = [...st.msgs].reverse().find((m) => m.tid === b.tid && !m.me);
+  const last = b.tid ? [...st.msgs].reverse().find((m) => !m.me && !m.system && (b.chat ? m.chat === b.chat : m.tid === b.tid)) : undefined;
   return (
     <div className="pov-reply">
-      {last && <div className="pr-quote"><b>{t("char.timur")}</b>{t(last.key ?? "")}</div>}
+      {last && <div className="pr-quote"><b>{t(`char.${last.from}`)}</b>{last.img ? `🖼 ${t("n.photo")}` : t(last.key ?? "")}</div>}
       <div className="pr-opts">{b.options.map((o) => (
         <button key={o.id} className={o.reply ? "" : "silent"} onClick={() => { navigator.vibrate?.(10); onPick(o.id); }}>{t(o.key)}</button>
       ))}</div>
@@ -312,10 +313,10 @@ export default function Game() {
   // Ожидание: игрок посмотрел, что нужно, — ещё немного тишины; не посмотрел — история идёт сама
   const waitMet = b?.kind === "wait" && check(W, s, b.until);
   useEffect(() => {
-    if (b?.kind !== "wait") return;
-    const h = setTimeout(() => act({ type: "timeout" }), waitMet ? 7000 : b.ms);
+    if (b?.kind !== "wait" || !revealed) return; // ждём с момента, когда сообщение уже на экране
+    const h = setTimeout(() => act({ type: "timeout" }), waitMet ? 2500 : b.ms);
     return () => clearTimeout(h);
-  }, [s.ch, s.pc, waitMet]);
+  }, [s.ch, s.pc, waitMet, revealed]);
   useEffect(() => { if (b?.kind === "end" && !s.done) { const h = setTimeout(() => act({ type: "next" }), 50); return () => clearTimeout(h); } }, [s.ch, s.pc]);
   // Глюк: экран телефона срывается, звук заедает
   const [glitch, setGlitch] = useState(0);
@@ -332,6 +333,10 @@ export default function Game() {
   else if (showIntro) overlay = <ChapterCard st={s} kind="intro" onGo={seeIntro} />;
   else if (b && ready) {
     if (b.kind === "line") overlay = <Line key={`${s.ch}.${s.pc}`} text={t(b.key)} silence={b.silence} onNext={() => act({ type: "next" })} />;
+    else if (b.kind === "outcall") overlay = <OutCall key={`${s.ch}.${s.pc}`} to={b.to} onDone={() => act({ type: "next" })} />;
+    else if (b.kind === "writeNurs") overlay = <WriteNurs onDone={() => act({ type: "next" })} />;
+    else if (b.kind === "names") overlay = <Names onDone={() => act({ type: "next" })} />;
+    else if (b.kind === "choice" && b.ui === "note") overlay = <NoteSheet b={b} onPick={(id) => act({ type: "choose", option: id })} />;
     else if (b.kind === "timurPhone") overlay = <TimurPhone onDone={() => act({ type: "next" })} />;
     else if (b.kind === "say") overlay = <Dialogue key={`${s.ch}.${s.pc}`} who={b.who} mood={b.mood} text={t(b.key)} onNext={() => act({ type: "next" })} />;
     else if (b.kind === "board") overlay = <Dialogue key={`${s.ch}.${s.pc}`} who={b.who} mood="think" text={t(b.key)} flag={b.flag} onNext={() => { act({ type: "next" }); boardPulse(); sfx.pin(); }} />;
@@ -359,7 +364,7 @@ export default function Game() {
       </header>
       <Partner st={s} nudge={nudge} onHint={() => act({ type: "hint" })} />
       <main className="hq-center">
-        <PhoneV2 key={epoch} st={s} act={act} focus={focus} goalKey={task && ready ? task.key : undefined} onRevealDone={setRevealed} onNewEvidence={() => { boardPulse(); sfx.found(); }} onGlitch={onGlitch} onAnx={(l) => setAnx((x) => Math.max(x, l))} />
+        <PhoneV2 key={epoch} st={s} follow={b?.kind === "choice" && b.pov && !s.vars.locked && revealed ? b.chat : undefined} act={act} focus={focus} goalKey={task && ready ? task.key : undefined} onRevealDone={setRevealed} onNewEvidence={() => { boardPulse(); sfx.found(); }} onGlitch={onGlitch} onAnx={(l) => setAnx((x) => Math.max(x, l))} />
         {task && ready && <div className="goal-strip"><span>🎯 {t(task.key)}</span>{s.hintLevel > 0 && <em>💡 {t(task.hints[s.hintLevel - 1])}</em>}{s.hintLevel < 3 && <button onClick={() => act({ type: "hint" })}>💡</button>}</div>}
       </main>
       <div className={`board-wrap${pulse ? " pulse" : ""}`}><Board st={s} schemeMode={schemeMode} onScheme={(v) => act({ type: "scheme", value: v })} /></div>
