@@ -50,6 +50,7 @@ function settle(w: World, s: StoryState) {
     switch (b.kind) {
       case "msg": { const { kind: _k, id: _i, ...m } = b; s.msgs.push({ ...m, n: ++s.n }); advance(s); break; }
       case "set": apply(s, b.effects); advance(s); break;
+      case "lock": s.vars.locked = 1; s.vars.clock = clockMin(b.at); advance(s); break;
       case "jump": if (check(w, s, b.if)) jumpTo(w, s, b.goto); else advance(s); break;
       case "task": if (check(w, s, b.until)) advance(s); else return; break;
       case "choice": if (b.when && !check(w, s, b.when)) advance(s); else return; break;
@@ -58,6 +59,9 @@ function settle(w: World, s: StoryState) {
   }
   throw new Error("story loop");
 }
+
+/** «23:41» → минуты игрового времени от 21:40 (после полуночи — дальше, а не раньше). */
+export function clockMin(at: string) { const [h, m] = at.split(":").map(Number); let v = h * 60 + m - (21 * 60 + 40); if (v < -600) v += 1440; return v; }
 
 /** Чистая функция: новое состояние истории после действия игрока. */
 export function storyStep(w: World, prev: StoryState, a: StoryAction): StoryState {
@@ -69,11 +73,14 @@ export function storyStep(w: World, prev: StoryState, a: StoryAction): StoryStat
     case "next":
       if (b.kind === "pov") { s.vars.pov = 1; advance(s); }
       else if (b.kind === "rewind") { s.vars.pov = 0; advance(s); }
+      else if (b.kind === "line" || b.kind === "timurPhone") advance(s);
       else if (b.kind === "say" || b.kind === "board") { if (b.kind === "board" && !s.board.includes(b.flag)) s.board.push(b.flag); advance(s); }
       else if (b.kind === "end") {
         if (s.ch + 1 < w.story.chapters.length) { s.ch++; s.pc = 0; s.hintLevel = 0; } else s.done = true;
       }
       break;
+    case "timeout": if (b.kind === "wait") advance(s); break;
+    case "unlock": s.vars.locked = 0; break;
     case "open": if (!s.opened.includes(a.id)) s.opened.push(a.id); break;
     case "mark": { const i = s.marked.indexOf(a.hs); if (i >= 0) s.marked.splice(i, 1); else s.marked.push(a.hs); break; }
     case "link": { const k = [a.a, a.b].sort() as [string, string]; if (k[0] !== k[1] && !s.links.some((l) => l.join() === k.join())) s.links.push(k); break; }

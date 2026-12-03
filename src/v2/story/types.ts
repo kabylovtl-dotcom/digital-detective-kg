@@ -18,11 +18,15 @@ export type Who = "akylai" | "aktan";
 export type MsgPart = { key: string; hs?: string; opens?: string };
 export type Beat = { id?: string } & (
   | { kind: "say"; who: Who; mood: Mood; key: string }
-  | { kind: "msg"; chat: string; from: string; key?: string; forward?: string; report?: string; parts?: MsgPart[]; ev?: string; hs?: string; senderHs?: string; voice?: number; system?: boolean; me?: boolean; tid?: string; personal?: boolean; delay?: number; typing?: number; seen?: number; anx?: number }
+  | { kind: "msg"; chat: string; from: string; key?: string; forward?: string; report?: string; parts?: MsgPart[]; ev?: string; hs?: string; senderHs?: string; voice?: number; system?: boolean; me?: boolean; tid?: string; personal?: boolean; delay?: number; typing?: number; seen?: number; anx?: number; hist?: boolean; at?: string; img?: string; glitch?: number }
   | { kind: "task"; key: string; hints: [string, string, string]; until: Cond; focus: string[]; apps?: string[] }
   | { kind: "choice"; cid: string; key: string; options: { id: string; key: string; icon: string; effects: Eff[]; goto?: string; tone?: "safe" | "risky" | "neutral"; reply?: string; warm?: boolean }[]; when?: Cond; pov?: boolean; chat?: string; tid?: string }
   | { kind: "pov"; key: string } // плашка «Сейчас ты — Нурс»: детективы уходят, подсказок нет
   | { kind: "rewind"; key: string } // перемотка: тот же чат, но с карточками тактик
+  | { kind: "line"; key: string; silence?: number } // чёрный экран, одна строка, тишина
+  | { kind: "lock"; at: string } // экран гаснет, телефон заблокирован, время на часах
+  | { kind: "wait"; ms: number; until?: Cond } // ждём игрока (или таймаут — игра никогда не застревает)
+  | { kind: "timurPhone"; key: string } // финал: 40 одинаковых чатов Тимура
   | { kind: "call"; cid: string; from: string; lines: string[]; options: { id: string; key: string; effects: Eff[]; reply?: string }[] }
   | { kind: "jump"; if?: Cond; goto: string }
   | { kind: "set"; effects: Eff[] }
@@ -41,7 +45,7 @@ export type FreeDef = {
 };
 export type Story = { tactics?: Record<string, string>; free: FreeDef[]; conseq: Record<string, { key: string; tone: "good" | "bad" | "neutral" }>; chapters: Chapter[]; ranks: { id: string; key: string; minScore: number }[]; endings: { id: string; key: string; titleKey: string; tone: "safe" | "mixed" | "risky"; when: Cond }[] };
 
-export type Delivered = { n: number; chat: string; from: string; key?: string; forward?: string; report?: string; parts?: MsgPart[]; ev?: string; hs?: string; senderHs?: string; voice?: number; system?: boolean; me?: boolean; tid?: string; personal?: boolean; warm?: boolean; delay?: number; typing?: number; seen?: number; anx?: number };
+export type Delivered = { n: number; chat: string; from: string; key?: string; forward?: string; report?: string; parts?: MsgPart[]; ev?: string; hs?: string; senderHs?: string; voice?: number; system?: boolean; me?: boolean; tid?: string; personal?: boolean; warm?: boolean; delay?: number; typing?: number; seen?: number; anx?: number; hist?: boolean; at?: string; img?: string; glitch?: number };
 
 export type StoryState = {
   ch: number; // индекс главы
@@ -71,4 +75,6 @@ export type StoryAction =
   | { type: "hint" }
   | { type: "scheme"; value: number }
   | { type: "final"; actions: string[] }
-  | { type: "say"; chat: string; key: string }; // мой ответ в чате (эхо выбора)
+  | { type: "say"; chat: string; key: string } // мой ответ в чате (эхо выбора)
+  | { type: "timeout" } // ожидание закончилось
+  | { type: "unlock" }; // разблокировал телефон

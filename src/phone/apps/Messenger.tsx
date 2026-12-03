@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Drawing } from "../Drawing";
 import { getLang, t } from "../../i18n/i18n";
 const KB_ROWS = { ru: ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"], ky: ["йцукеңгшзүх", "фывапролдөж", "ячсмитьбю"], en: ["qwertyuiop", "asdfghjkl", "zxcvbnm"] } as const;
 import { charName, useGame } from "../ctx";
@@ -20,7 +21,7 @@ function Sheet({ onClose, children, role }: { onClose: () => void; children: Rea
 
 type G = ReturnType<typeof useGame>;
 const fmt = (g: G, tSec: number) => clockLabel(g.c, { ...g.s, elapsed: tSec });
-const msgText = (m: Msg) => (m.voice ? `🎤 ${t("soz.voice")}` : m.parts ? m.parts.map((p) => t(p.textKey)).join(" ") : t(m.textKey ?? ""));
+const msgText = (m: Msg) => (m.img ? `🖼 ${t("n.photo")}` : m.voice ? `🎤 ${t("soz.voice")}` : m.parts ? m.parts.map((p) => t(p.textKey)).join(" ") : t(m.textKey ?? ""));
 const onlyEmoji = (s: string) => /^\p{Extended_Pictographic}{1,3}$/u.test(s.trim());
 
 // Палитра аватаров и имён в стиле мессенджеров
@@ -223,9 +224,10 @@ function ChatView({ chatId }: { chatId: string }) {
                 onPointerDown={() => startPress(m)} onPointerUp={endPress} onPointerLeave={endPress}
                 onContextMenu={(e) => { e.preventDefault(); setMenu(m); }}>
                 {chat.group && !m.me && gap && <div className="tg-name" style={{ color: NAMEC[hue(m.from)] }}>{t(charName(c, m.from))}</div>}
+                {m.img && <div className="tg-img"><Drawing /></div>}
                 {m.voice ? <Voice m={m} /> : m.parts ? m.parts.map((p, k) => (
                   <span key={k} className={`part${p.opens ? " link" : ""}${p.opens ? fx(`link:${p.opens}`) : ""}`} onClick={p.opens ? (e) => { e.stopPropagation(); go({ app: "browser", arg: p.opens }); } : undefined}>{t(p.textKey)}{" "}</span>
-                )) : <span>{txt}</span>}
+                )) : <span>{m.img ? t(m.textKey ?? "") : txt}</span>}
                 <span className="tg-time">{fmt(g, m.t)}{m.me && <i className={m.readAt && m.readAt > Date.now() ? "tg-one" : ""}>{m.readAt && m.readAt > Date.now() ? I.check : I.checks}</i>}</span>
                 {isMarked(m) && <span className="tg-mark" aria-label={t("menu.marked")}>🔍</span>}
                 {!m.me && m.ev && fx(`mark:${m.ev}`) && !isMarked(m) && <button className={`markbtn${fx(`mark:${m.ev}`)}`} aria-label={t("menu.mark")} onClick={(e) => { e.stopPropagation(); setPicker(m); }}>🔍</button>}

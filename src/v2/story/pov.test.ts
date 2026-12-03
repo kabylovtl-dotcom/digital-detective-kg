@@ -3,6 +3,7 @@ import storyJson from "../../content/v2/story.json";
 import caseJson from "../../content/case001/case.json";
 import ruStory from "../../content/v2/story.ru.json";
 import ruPro from "../../content/v2/prologue.ru.json";
+import ruNight from "../../content/v2/night.ru.json";
 import ky from "../../i18n/lang/ky.json";
 import en from "../../i18n/lang/en.json";
 import introJson from "../../content/v2/intro.json";
@@ -11,31 +12,20 @@ import { initStory, rewindItems, storyStep, beat, type World } from "./engine";
 import { audioCandidates, cueAt, introDuration } from "../introTimeline";
 
 const W: World = { story: storyJson as unknown as Story, flags: (caseJson as any).flags };
-const ru = { ...ruStory, ...ruPro } as Record<string, string>;
+const ru = { ...ruStory, ...ruPro, ...ruNight } as Record<string, string>;
 const langs = { ru, ky: ky as Record<string, string>, en: en as Record<string, string> };
-const ch2 = W.story.chapters[1];
+const ch2 = W.story.chapters.find((c) => c.id === "c2")!;
 const timurMsgs = ch2.beats.filter((b): b is Extract<Beat, { kind: "msg" }> => b.kind === "msg" && !!b.tid && b.from === "timur");
 
-/** Проходит главу 1 «как придётся», чтобы попасть в главу 2. */
-function toChapter2(heard: number): StoryState {
-  let s = initStory(); s.vars.heard = heard; s = storyStep(W, s, { type: "sync" });
-  for (let g = 0; g < 2000 && s.ch < 1; g++) s = auto(s);
-  return s;
-}
 function auto(s: StoryState, pickWarm = false): StoryState {
   const b = beat(W, s)!;
-  if (b.kind === "task") { // выполнить задачу напрямую
-    const u = b.until as any; let n = s;
-    const fix = (c: any) => { if (c.opened) n = storyStep(W, n, { type: "open", id: c.opened }); if (c.linked) n = storyStep(W, n, { type: "link", a: c.linked[0], b: c.linked[1] }); if (c.all) c.all.forEach(fix); if (c.any) fix(c.any[0]); if (c.marked) for (const f of W.flags.filter((x) => x.evidenceId === c.marked).slice(0, c.gte)) n = storyStep(W, n, { type: "mark", hs: `${f.evidenceId}#${f.hotspot}` }); if (c.flag) { const f = W.flags.find((x) => x.id === c.flag)!; n = storyStep(W, n, { type: "mark", hs: `${f.evidenceId}#${f.hotspot}` }); } };
-    fix(u); return n;
-  }
-  if (b.kind === "choice" || b.kind === "call") { const o = (b.options as any[]).find((x) => (pickWarm ? x.warm : !x.reply)) ?? b.options[0]; return storyStep(W, s, { type: "choose", option: o.id }); }
-  if (b.kind === "scheme") return storyStep(W, s, { type: "scheme", value: 3 });
-  if (b.kind === "final") return storyStep(W, s, { type: "final", actions: [] });
+  if (s.vars.locked) return storyStep(W, s, { type: "unlock" });
+  if (b.kind === "wait") return storyStep(W, s, { type: "timeout" });
+  if (b.kind === "choice") { const o = (b.options as any[]).find((x) => (pickWarm ? x.warm : !x.reply)) ?? b.options[0]; return storyStep(W, s, { type: "choose", option: o.id }); }
   return storyStep(W, s, { type: "next" });
 }
 function toRewind(heard: number, warm: boolean) {
-  let s = toChapter2(heard);
+  let s = initStory(); s.vars.heard = heard; s = storyStep(W, s, { type: "sync" });
   for (let g = 0; g < 500 && beat(W, s)?.kind !== "rewind"; g++) s = auto(s, warm);
   return s;
 }
@@ -48,10 +38,11 @@ describe("один чат дважды", () => {
       for (const [l, d] of Object.entries(langs)) { expect(d[tac!], `${l}:${tac}`).toBeTruthy(); expect(d[tac + ".d"], `${l}:${tac}.d`).toBeTruthy(); expect(d[m.key!], `${l}:${m.key}`).toBeTruthy(); }
     }
   });
-  it("в проходе 1 детективов нет: до перемотки ни одной реплики героев", () => {
-    const i0 = ch2.beats.findIndex((b) => b.kind === "pov"), i1 = ch2.beats.findIndex((b) => b.kind === "rewind");
-    expect(i0).toBeGreaterThanOrEqual(0); expect(i1).toBeGreaterThan(i0);
-    expect(ch2.beats.slice(i0, i1).some((b) => b.kind === "say" || b.kind === "task" || b.kind === "board")).toBe(false);
+  it("до перемотки ни одной реплики детективов", () => {
+    let s = initStory(); s = storyStep(W, s, { type: "sync" }); const seen: string[] = [];
+    for (let g = 0; g < 500 && beat(W, s)?.kind !== "rewind"; g++) { seen.push(beat(W, s)!.kind); s = auto(s); }
+    expect(seen.filter((k) => k === "say" || k === "board" || k === "task").length).toBeLessThanOrEqual(2); // только «Мы разбираем…» прямо перед перемоткой
+    expect(seen.indexOf("say")).toBeGreaterThan(seen.lastIndexOf("choice"));
   });
   it("в каждом ответе Тимуру можно промолчать", () => {
     for (const b of ch2.beats) if (b.kind === "choice" && b.pov) expect(b.options.some((o) => !o.reply)).toBe(true);
@@ -63,7 +54,6 @@ describe("один чат дважды", () => {
       expect(rewindItems(W, s).map((m) => m.n)).toEqual(pass1.map((m) => m.n));
       expect(rewindItems(W, s).filter((m) => !m.me)).toHaveLength(6);
       expect(rewindItems(W, s).filter((m) => m.me && m.warm).length).toBe(warm ? 6 : 0);
-      expect(s.vars.pov).toBe(1);
       expect(storyStep(W, s, { type: "next" }).vars.pov).toBe(0);
     }
   });

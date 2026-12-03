@@ -17,10 +17,11 @@ export function Rewind({ st, onDone }: { st: StoryState; onDone: () => void }) {
   const cur = steps[i];
   const next = () => { if (i + 1 < steps.length) setI(i + 1); else setPhase("final"); };
   // 3D: узлы сети этой главы загораются по одному вместе с карточками
-  const lit = phase === "back" ? 1 : phase === "final" ? 3 : 1 + Math.floor(((i + 1) * 2) / steps.length);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const _lit = phase === "back" ? 1 : phase === "final" ? 3 : 1 + Math.floor(((i + 1) * 2) / steps.length);
   return (
     <div className="rewind">
-      <World3D progress={lit} current={Math.min(3, lit)} view="overview" className="dimmed" />
+      <World3D night progress={0} current={-1} view="overview" warmth={phase === "back" ? 0 : (i + 1) / Math.max(1, steps.length)} className="n-world" />
       <div className="rw-col">
         <div className="rw-head">{phase === "back" ? "⏪" : "▶"} {t("rw.title")} · {t("char.timur")}</div>
         <div className={`rw-chat ${phase}`}>

@@ -87,6 +87,30 @@ export const sound = {
       anx = { level, timers, ring, ringG };
     } catch { /* нет звука */ }
   },
+  /** Цифровой сбой: уведомление «заедает», треск, провал вниз. level 1..3 — чем дальше, тем сильнее. */
+  glitch(level: number) {
+    if (muted || level <= 0) return;
+    try {
+      const a = ac(), n = a.currentTime, reps = 2 + level * 2;
+      for (let i = 0; i < reps; i++) {
+        const o = a.createOscillator(), g = a.createGain(), at = n + i * 0.045;
+        o.type = "square"; o.frequency.setValueAtTime(i % 2 ? 1320 : 880 * (1 - i * 0.06), at);
+        g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.035, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.03);
+        o.connect(g).connect(a.destination); o.start(at); o.stop(at + 0.035);
+      }
+      const len = Math.floor(a.sampleRate * 0.12 * level), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (Math.floor(i / 40) % 3 ? 1 : 0.1); // «рваный» треск
+      const src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = 2400; bp.Q.value = 0.8; g.gain.value = 0.03 + level * 0.012;
+      src.connect(bp).connect(g).connect(a.destination); src.start(n + 0.02);
+      if (level >= 2) {
+        const o = a.createOscillator(), g2 = a.createGain(); o.type = "sawtooth";
+        o.frequency.setValueAtTime(420, n + 0.1); o.frequency.exponentialRampToValueAtTime(38, n + 0.1 + 0.25 * level);
+        g2.gain.setValueAtTime(0.0001, n + 0.1); g2.gain.exponentialRampToValueAtTime(0.03, n + 0.14); g2.gain.exponentialRampToValueAtTime(0.0001, n + 0.12 + 0.25 * level);
+        o.connect(g2).connect(a.destination); o.start(n + 0.1); o.stop(n + 0.2 + 0.25 * level);
+      }
+    } catch { /* нет звука */ }
+  },
   /** Тимур написал: гул на 2–3 с теплеет — фильтр открывается, звучит мягкий аккорд. На перемотке тот же жест, но глухо. */
   warm() {
     if (muted) return;

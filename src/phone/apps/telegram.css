@@ -96,3 +96,6 @@
 /* статус-бар на светлом мессенджере — тёмный текст */
 .phone.light-ui .statusbar { color: #000; }
 .tg-share { align-self: flex-end; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.18); color: #fff; font-size: 17px; font-weight: 700; display: grid; place-items: center; margin-bottom: 2px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); flex-shrink: 0; }
+/* фото в сообщении (рисунок Нурса) */
+.tg-img { margin: -3px -7px 4px -8px; border-radius: 13px; overflow: hidden; width: 230px; max-width: 100%; }
+.tg-img svg { display: block; width: 100%; height: auto; }

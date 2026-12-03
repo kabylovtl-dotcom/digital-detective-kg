@@ -16,8 +16,11 @@ import "../../phone/night-phone.css";
 import { NightFx } from "../night/NightFx";
 import { Pause } from "../night/Pause";
 import { warmthOf } from "../night/fx";
+import { Line } from "../night/Line";
+import { TimurPhone } from "../night/TimurPhone";
+import { check } from "../story/engine";
 import { Hero, type HeroMood } from "../Hero";
-import { World3D } from "../world/World3D";
+import { World3D, isMobile } from "../world/World3D";
 import { Rewind } from "./Rewind";
 
 const SOLVED_AFTER = [1, 3, 4, 4];
@@ -248,25 +251,23 @@ function Consequences({ st, onReplay, onNext }: { st: StoryState; onReplay: () =
   );
 }
 
-function Dossier({ st, onAgain, onChapter, available }: { st: StoryState; onAgain: () => void; onChapter: (ch: number) => void; available: number[] }) {
+function Dossier({ st, onAgain }: { st: StoryState; onAgain: () => void; onChapter?: (ch: number) => void; available?: number[] }) {
   const e = ending(W, st); const r = rank(W, st);
   const [tr, setTr] = useState(false);
+  const tactics = Object.values(W.story.tactics ?? {});
   return (
-    <div className="map-layer">
-      <World3D progress={4} current={-1} view="overview" />
-      <div className="t-vignette" />
-      <div className="mission dossier glass">
-        <div className="m-chapter">{t("ui.dossier")}</div>
+    <div className="n-dossier">
+      <div className="in">
+        <div className="kick">{t("ui.dossier")}</div>
         <h1>{t(r.key)}</h1>
-        <div className={`etone ${e.tone}`}><b>{t(e.titleKey)}</b><p>{t(e.key)}</p></div>
-        <div className="stats"><div><b>{st.board.length}</b><small>{t("ui.statBoard")}</small></div><div><b>{foundFlags(W, st).length}</b><small>{t("ui.statFound")}</small></div><div><b>{st.chosen.filter((c) => ["c1d:warn", "c2d:erlan", "c2d:block", "c3a:no", "c3call:tell", "c3b:leave"].includes(c)).length}</b><small>{t("ui.statGood")}</small></div></div>
-        <div className="card2">{["end.help1", "end.help2", "end.help3"].map((k) => <div key={k}>• {t(k)}</div>)}</div>
-        <div className="ch-select">
-          <small>{t("ui.chapters")}</small>
-          <div>{W.story.chapters.map((c, i) => <button key={c.id} className="chs" disabled={!available.includes(i)} onClick={() => onChapter(i)}><b>{c.num}</b><span>{t(c.titleKey)}</span></button>)}</div>
+        <div className="end"><b>{t(e.titleKey)}</b><p>{t(e.key)}</p></div>
+        <div className="kick">{t("n.dos.tactics")}</div>
+        <ol>{tactics.map((k) => <li key={k}><b>{t(k)}</b><p>{t(k + ".d")}</p></li>)}</ol>
+        <div className="help">{["end.help1", "end.help2", "end.help3"].map((k) => <div key={k}>{t(k)}</div>)}</div>
+        <div className="row">
+          <button className="v2btn ghost" onClick={() => setTr(true)}>{t("trainer.btn")}</button>
+          <button className="v2btn ghost" onClick={onAgain}>{t("ui.again2")}</button>
         </div>
-        <button className="v2btn ghost" onClick={() => setTr(true)}>👩‍🏫 {t("trainer.btn")}</button>
-        <button className="v2btn ghost" onClick={onAgain}>{t("ui.again2")}</button>
         {tr && <Trainer onClose={() => setTr(false)} />}
       </div>
     </div>
@@ -285,7 +286,7 @@ export default function Game() {
   const [pulse, setPulse] = useState(false);
   const b = beat(W, s);
   const ready = revealed;
-  const showIntro = !s.done && intro < s.ch;
+  const showIntro = false && intro < s.ch; // ночная версия: никаких карточек глав — только чёрные строки
   const task = b?.kind === "task" ? b : undefined;
   const schemeMode = b?.kind === "scheme";
   useEffect(() => { if (schemeMode) setTab("board"); else if (task) setTab("phone"); }, [schemeMode, !!task]);
@@ -308,6 +309,18 @@ export default function Game() {
   const [paused, setPaused] = useState(false);
   useEffect(() => { sound.anxiety(muted || paused ? 0 : anx); }, [anx, muted, paused]);
   useEffect(() => () => sound.anxiety(0), []);
+  // Ожидание: игрок посмотрел, что нужно, — ещё немного тишины; не посмотрел — история идёт сама
+  const waitMet = b?.kind === "wait" && check(W, s, b.until);
+  useEffect(() => {
+    if (b?.kind !== "wait") return;
+    const h = setTimeout(() => act({ type: "timeout" }), waitMet ? 7000 : b.ms);
+    return () => clearTimeout(h);
+  }, [s.ch, s.pc, waitMet]);
+  useEffect(() => { if (b?.kind === "end" && !s.done) { const h = setTimeout(() => act({ type: "next" }), 50); return () => clearTimeout(h); } }, [s.ch, s.pc]);
+  // Глюк: экран телефона срывается, звук заедает
+  const [glitch, setGlitch] = useState(0);
+  const onGlitch = (l: number) => { setGlitch(0); requestAnimationFrame(() => setGlitch(l)); if (!muted && !paused) sound.glitch(l); navigator.vibrate?.(l > 1 ? [12, 30, 12, 30, 40] : [12, 30, 12]); };
+  useEffect(() => { if (!glitch) return; const h = setTimeout(() => setGlitch(0), [0, 420, 680, 1000][glitch]); return () => clearTimeout(h); }, [glitch]);
   const pov = !s.done && s.vars.pov === 1;
   useEffect(() => { sound.hum(pov && !muted && !paused); if (pov) setTab("phone"); }, [pov, muted, paused]);
   const warmth = pov ? warmthOf(s.msgs.filter((m) => m.tid && !m.me).length) : 0;
@@ -315,35 +328,38 @@ export default function Game() {
 
   let overlay: React.ReactNode = null;
   const doReplay = (ch: number) => { replay(ch); setIntro(ch - 1); setConseqDone(""); };
-  if (s.done) overlay = <Dossier st={s} available={available()} onChapter={doReplay} onAgain={() => { reset(); setIntro(-1); setConseqDone(""); }} />;
+  if (s.done) overlay = <Dossier st={s} available={available()} onChapter={doReplay} onAgain={() => { reset(); setIntro(-1); setConseqDone(""); navigate("/"); }} />;
   else if (showIntro) overlay = <ChapterCard st={s} kind="intro" onGo={seeIntro} />;
   else if (b && ready) {
-    if (b.kind === "say") overlay = <Dialogue key={`${s.ch}.${s.pc}`} who={b.who} mood={b.mood} text={t(b.key)} onNext={() => act({ type: "next" })} />;
+    if (b.kind === "line") overlay = <Line key={`${s.ch}.${s.pc}`} text={t(b.key)} silence={b.silence} onNext={() => act({ type: "next" })} />;
+    else if (b.kind === "timurPhone") overlay = <TimurPhone onDone={() => act({ type: "next" })} />;
+    else if (b.kind === "say") overlay = <Dialogue key={`${s.ch}.${s.pc}`} who={b.who} mood={b.mood} text={t(b.key)} onNext={() => act({ type: "next" })} />;
     else if (b.kind === "board") overlay = <Dialogue key={`${s.ch}.${s.pc}`} who={b.who} mood="think" text={t(b.key)} flag={b.flag} onNext={() => { act({ type: "next" }); boardPulse(); sfx.pin(); }} />;
     else if (b.kind === "pov") overlay = <PovCard text={t(b.key)} onGo={() => { sfx.choose(); act({ type: "next" }); }} />;
     else if (b.kind === "rewind") overlay = <Rewind key={`${epoch}.${s.ch}`} st={s} onDone={() => act({ type: "next" })} />;
+    else if (b.kind === "choice" && b.pov && s.vars.locked) overlay = null; // сначала разблокируй телефон
     else if (b.kind === "choice" && b.pov) overlay = <Reply st={s} b={b} onPick={(id) => act({ type: "choose", option: id })} />;
     else if (b.kind === "choice") overlay = <Choice b={b} onPick={(id) => act({ type: "choose", option: id })} />;
     else if (b.kind === "call") overlay = <Call st={s} b={b} onPick={(id) => act({ type: "choose", option: id })} />;
     else if (b.kind === "final") overlay = <Final text={t(b.key)} onDone={(a) => act({ type: "final", actions: a })} />;
-    else if (b.kind === "end" && s.ch < 3 && conseqDone !== `${epoch}:${s.ch}`) overlay = <Consequences st={s} onReplay={() => doReplay(s.ch)} onNext={() => setConseqDone(`${epoch}:${s.ch}`)} />;
-    else if (b.kind === "end") overlay = <ChapterCard st={s} kind="end" onGo={() => act({ type: "next" })} />;
+    else if (b.kind === "end") overlay = null;
   }
   const focus = task && ready ? task.focus : [];
   return (
-    <div className={`v2 night hq tab-${tab}${pov ? " pov" : ""}${anx ? ` anx anx-${anx}` : ""}`} style={{ ["--warmth" as string]: warmth }}>
+    <div className={`v2 night hq tab-${tab}${pov ? " pov" : ""}${anx ? ` anx anx-${anx}` : ""}${glitch ? ` glitch glitch-${glitch}` : ""}`} style={{ ["--warmth" as string]: warmth }}>
       <div className="hq-bg" />
-      <NightFx />
+      {!isMobile() && <World3D night progress={0} current={-1} view="overview" warmth={warmth} className="n-world" />}
+      <NightFx dark={!!s.vars.locked} />
+      <div className="n-glitch-l" aria-hidden />
       <header className="hq-top">
         <button className="mute" aria-label="sound" onClick={() => { sfx.toggle(); setMuted(sfx.muted); }}>{muted ? "🔇" : "🔊"}</button>
-        <button className="logo-s" onClick={() => navigate("/")}>DIGITAL DETECTIVE 🔍</button>
-        <div className="chip-ch">{t("ui.chapter")} {chapter(W, s).num} · {t(chapter(W, s).titleKey)}</div>
+
         <button className="n-hard" onClick={() => setPaused(true)}>{t("pause.btn")}</button>
         {schemeMode && <div className="goal-top">{t((b as Extract<Beat, { kind: "scheme" }>).key)}</div>}
       </header>
       <Partner st={s} nudge={nudge} onHint={() => act({ type: "hint" })} />
       <main className="hq-center">
-        <PhoneV2 key={epoch} st={s} act={act} focus={focus} goalKey={task && ready ? task.key : undefined} onRevealDone={setRevealed} onNewEvidence={() => { boardPulse(); sfx.found(); }} onAnx={(l) => setAnx((x) => Math.max(x, l))} />
+        <PhoneV2 key={epoch} st={s} act={act} focus={focus} goalKey={task && ready ? task.key : undefined} onRevealDone={setRevealed} onNewEvidence={() => { boardPulse(); sfx.found(); }} onGlitch={onGlitch} onAnx={(l) => setAnx((x) => Math.max(x, l))} />
         {task && ready && <div className="goal-strip"><span>🎯 {t(task.key)}</span>{s.hintLevel > 0 && <em>💡 {t(task.hints[s.hintLevel - 1])}</em>}{s.hintLevel < 3 && <button onClick={() => act({ type: "hint" })}>💡</button>}</div>}
       </main>
       <div className={`board-wrap${pulse ? " pulse" : ""}`}><Board st={s} schemeMode={schemeMode} onScheme={(v) => act({ type: "scheme", value: v })} /></div>

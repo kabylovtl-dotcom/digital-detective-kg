@@ -1,44 +1,55 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LANGS, langChosen, setLang, t, useLang, type Lang } from "../i18n/i18n";
 import { navigate } from "../nav";
 import { World3D, askGyro } from "./world/World3D";
-import { Chibi } from "./Hero";
+import { NightFx } from "./night/NightFx";
+import { sound } from "../sound";
 import "./v2.css";
-import "./hero.css";
+import "../styles/night.css";
 
 const LANG_NAME: Record<Lang, string> = { ky: "Кыргызча", ru: "Русский", en: "English" };
-const LANG_HELLO: Record<Lang, string> = { ky: "Тилди тандаңыз", ru: "Выберите язык", en: "Choose your language" };
 
+/** Титул ночной версии: тишина, одно окно в горах, 23:47. Тап «Начать» — разрешение на звук, затемнение, сразу телефон. */
 export default function Title() {
   const cur = useLang();
   const [picked, setPicked] = useState(langChosen());
+  const [ready, setReady] = useState(false);
   const [go, setGo] = useState(false);
-  const start = async () => { await askGyro(); setGo(true); setTimeout(() => navigate("/intro"), 1400); };
+  useEffect(() => { if (!picked) return; const h = setTimeout(() => setReady(true), 1500); return () => clearTimeout(h); }, [picked]);
+  const start = async () => {
+    await askGyro();
+    sound.hum(true); // первый звук — после тапа: комнатный гул
+    setGo(true);
+    for (const k of ["ddkg.v2", "ddkg.v2.cp", "ddkg.v2.intro", "ddkg.v2.route", "ddkg.v2.stack"]) sessionStorage.removeItem(k);
+    setTimeout(() => navigate("/game"), 1600);
+  };
   return (
-    <div className={`v2 title3d${go ? " going" : ""}`}>
-      <World3D progress={0} current={-1} view={go ? "yurt" : "overview"} />
-      <div className="t-vignette" />
-      <div className="t-top">
-        <div className="logo3d"><span>DIGITAL</span><span>DETECTIVE</span></div>
-        <div className="tag">{t("title.tag")}<small>{t("title.tagRu")}</small></div>
+    <div className={`v2 night n-title${go ? " going" : ""}`}>
+      <World3D night progress={0} current={-1} view="overview" warmth={0} className="n-world" />
+      <NightFx />
+      <div className="n-title-in">
+        <div className="n-brand">DIGITAL DETECTIVE KG</div>
+        {picked ? (
+          <>
+            <div className="n-clock">23:47</div>
+            <p className="n-sub">{t("n.title.sub")}</p>
+            <div className={`n-start${ready ? " on" : ""}`}>
+              <button className="v2btn primary" onClick={start} disabled={!ready}>{t("n.title.start")}</button>
+              <p className="n-warn">{t("n.title.warn")}</p>
+              <p className="n-faint">{t("n.title.phones")}</p>
+            </div>
+          </>
+        ) : (
+          <div className="n-langpick">{LANGS.map((l) => <button key={l} className="v2btn ghost" onClick={() => { setLang(l); setPicked(true); }}>{LANG_NAME[l]}</button>)}</div>
+        )}
       </div>
-      <Chibi who="akylai" className="t-chibi l" />
-      <Chibi who="aktan" className="t-chibi r" />
-      <div className="t-bottom">
-        <button className="v2btn primary big" onClick={start}>{t("title.start")}</button>
-        <button className="v2btn ghost" onClick={() => navigate("/host")}>{t("title.host")}</button>
-        <div className="t-hint">{t("title.tilt")}</div>
-      </div>
-      {picked && <div className="t-langs">{LANGS.map((l) => <button key={l} className={l === cur ? "on" : ""} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}</div>}
-      {!picked && (
-        <div className="lang-pick">
-          <div className="lp-box">
-            <div className="lp-title">{LANGS.map((l) => <span key={l}>{LANG_HELLO[l]}</span>)}</div>
-            {LANGS.map((l, i) => <button key={l} className="lp-btn" style={{ animationDelay: `${0.15 + i * 0.1}s` }} onClick={() => { setLang(l); setPicked(true); }}><b>{LANG_NAME[l]}</b><small>{l.toUpperCase()}</small></button>)}
-          </div>
+      {picked && (
+        <div className="n-title-foot">
+          <div className="n-langs">{LANGS.map((l) => <button key={l} className={l === cur ? "on" : ""} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}</div>
+          <button className="n-trainer" onClick={() => navigate("/host")}>{t("n.title.trainer")}</button>
         </div>
       )}
-      <div className="t-flash" />
+      <div className="n-black" />
     </div>
   );
 }

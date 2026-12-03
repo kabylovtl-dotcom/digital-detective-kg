@@ -130,3 +130,101 @@
 .night .pr-opts button { background: rgba(232, 232, 236, .07); color: var(--n-tx-1); border-radius: 14px; transition: background-color var(--n-t1) var(--n-ease); }
 .night .pr-opts button:hover { background: rgba(232, 232, 236, .12); }
 .night .pr-opts button.silent { background: transparent; color: var(--n-tx-2); border: 1px solid var(--n-line); }
+
+/* ---------- глюки: экран телефона «срывается», когда пишет Тимур. Без вспышек, низкий контраст ---------- */
+.n-glitch-l { position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: 0; }
+.glitch .n-glitch-l { animation: nGlitchBands var(--g-dur, 380ms) steps(1) both; }
+.n-glitch-l::before, .n-glitch-l::after { content: ""; position: absolute; left: 0; right: 0; }
+.n-glitch-l::before { top: 0; bottom: 0; background: repeating-linear-gradient(0deg, rgba(232,232,236,.035) 0 1px, transparent 1px 3px); }
+.n-glitch-l::after { height: 9%; top: var(--g-band, 40%); background: linear-gradient(90deg, rgba(255,138,61,.0), rgba(255,138,61,.16) 30%, rgba(91,140,255,.14) 70%, rgba(91,140,255,0)); mix-blend-mode: screen; }
+@keyframes nGlitchBands {
+  0% { opacity: .9; --g-band: 22%; transform: translateX(-6px); } 20% { opacity: .6; --g-band: 63%; transform: translateX(5px); }
+  40% { opacity: .9; --g-band: 41%; transform: translateX(-2px); } 60% { opacity: .5; --g-band: 78%; transform: none; }
+  80% { opacity: .8; --g-band: 12%; } 100% { opacity: 0; }
+}
+.glitch .hq-phone .screen { animation: nGlitchScreen var(--g-dur, 380ms) steps(1) both; }
+@keyframes nGlitchScreen {
+  0% { transform: translate(3px, 0) skewX(-1.5deg); filter: drop-shadow(3px 0 0 rgba(255,60,80,.55)) drop-shadow(-3px 0 0 rgba(0,200,255,.5)); clip-path: inset(0 0 0 0); }
+  15% { transform: translate(-4px, 1px); clip-path: inset(18% 0 52% 0); }
+  30% { transform: translate(2px, -1px) skewX(1deg); filter: drop-shadow(-4px 0 0 rgba(255,60,80,.5)) drop-shadow(4px 0 0 rgba(0,200,255,.45)) saturate(.4); clip-path: inset(0 0 0 0); }
+  45% { transform: translate(-1px, 0); clip-path: inset(61% 0 9% 0); }
+  60% { transform: none; filter: brightness(.7) saturate(.2); clip-path: inset(0 0 0 0); }
+  80% { transform: translate(2px, 0); filter: drop-shadow(2px 0 0 rgba(255,60,80,.4)); }
+  100% { transform: none; filter: none; clip-path: none; }
+}
+.glitch-2 { --g-dur: 620ms; } .glitch-3 { --g-dur: 950ms; }
+/* часы и имя в шапке «двоятся» */
+.glitch .hq-phone .statusbar span:first-child, .glitch .hq-phone .tg-title b { animation: nGlitchText var(--g-dur, 380ms) steps(2) both; }
+@keyframes nGlitchText { 0%, 100% { text-shadow: none; } 50% { text-shadow: 2px 0 rgba(255,60,80,.7), -2px 0 rgba(0,200,255,.7); transform: translateX(1px); } }
+@media (prefers-reduced-motion: reduce) { .glitch .n-glitch-l, .glitch .hq-phone .screen, .glitch .hq-phone .statusbar span:first-child, .glitch .hq-phone .tg-title b { animation: none !important; } }
+
+/* ---------- чёрная строка ---------- */
+.n-line { position: fixed; inset: 0; z-index: 300; background: #000; display: grid; place-items: center; padding: 32px; cursor: pointer; animation: nFade var(--n-t3) var(--n-ease); }
+.n-line p { max-width: 640px; text-align: center; font: 300 clamp(22px, 3.6vw, 34px)/1.45 var(--n-font); color: var(--n-tx-1); opacity: 0; transition: opacity 1600ms var(--n-ease); margin: 0; text-wrap: balance; }
+.n-line p.on { opacity: 1; }
+.n-line small { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); color: var(--n-tx-3); font-size: 13px; letter-spacing: .08em; opacity: 0; transition: opacity var(--n-t3) var(--n-ease); }
+.n-line small.on { opacity: 1; }
+
+/* ---------- телефон Тимура: 40 чатов ---------- */
+.n-tp { position: fixed; inset: 0; z-index: 120; background: radial-gradient(60% 60% at 50% 45%, rgba(194, 65, 59, .12), transparent 70%), var(--n-bg-0); display: grid; place-items: center; gap: 18px; padding: 18px; animation: nFade var(--n-t2) var(--n-ease); }
+.n-tp-phone { width: min(380px, 94vw); height: min(640px, 72dvh); border-radius: 36px; border: 1px solid var(--n-line); background: var(--n-bg-1); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, .7), 0 0 0 8px #0a0b0e; }
+.n-tp-head { padding: 20px 18px 12px; display: flex; justify-content: space-between; align-items: baseline; color: var(--n-tx-1); font-weight: 500; border-bottom: 1px solid var(--n-line); }
+.n-tp-head small { color: var(--n-alarm); font-variant-numeric: tabular-nums; font-size: 15px; }
+.n-tp-list { flex: 1; overflow-y: auto; scrollbar-width: none; }
+.n-tp-row { display: grid; grid-template-columns: 42px 1fr auto; gap: 10px; align-items: center; padding: 9px 14px; border-bottom: 1px solid rgba(232, 232, 236, .04); animation: nFade 400ms var(--n-ease); }
+.n-tp-row i { width: 42px; height: 42px; border-radius: 50%; background: var(--n-bg-3); color: var(--n-tx-2); display: grid; place-items: center; font-style: normal; }
+.n-tp-row div { min-width: 0; display: grid; }
+.n-tp-row b { font-weight: 500; font-size: 15px; color: var(--n-tx-1); }
+.n-tp-row b em { font-style: normal; margin-left: 8px; color: var(--n-alarm); font-size: 12px; font-weight: 400; }
+.n-tp-row span { color: var(--n-tx-2); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-tp-row time { color: var(--n-tx-3); font-size: 12px; align-self: start; padding-top: 4px; }
+.n-tp-row.you { background: rgba(194, 65, 59, .1); box-shadow: inset 3px 0 0 var(--n-alarm); }
+.n-tp-sum { text-align: center; display: grid; gap: 12px; justify-items: center; animation: nFade var(--n-t3) var(--n-ease); }
+.n-tp-sum p { margin: 0; font-size: 19px; color: var(--n-tx-1); max-width: 420px; }
+
+/* ---------- досье ---------- */
+.n-dossier { position: fixed; inset: 0; z-index: 100; overflow-y: auto; background: var(--n-bg-0); padding: 48px 20px 60px; }
+.n-dossier .in { animation: nFade 1800ms var(--n-ease); }
+.n-dossier .in { width: min(560px, 100%); margin: 0 auto; display: grid; gap: 22px; }
+.n-dossier .kick { color: var(--n-tx-3); letter-spacing: .14em; font-size: 12px; text-transform: uppercase; }
+.n-dossier h1 { margin: 0; }
+.n-dossier .end { border-left: 2px solid var(--n-tx-3); padding: 2px 0 2px 16px; }
+.n-dossier .end b { display: block; font-weight: 500; margin-bottom: 6px; }
+.n-dossier .end p { margin: 0; color: var(--n-tx-2); }
+.n-dossier ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: tac; }
+.n-dossier li { counter-increment: tac; display: grid; grid-template-columns: 28px 1fr; gap: 4px 10px; padding: 12px 14px; background: var(--n-bg-2); border: 1px solid var(--n-line); border-radius: 12px; }
+.n-dossier li::before { content: counter(tac); color: var(--n-alarm); font-variant-numeric: tabular-nums; }
+.n-dossier li b { font-weight: 500; } .n-dossier li p { grid-column: 2; margin: 0; color: var(--n-tx-2); font-size: 14px; }
+.n-dossier .help { display: grid; gap: 6px; color: var(--n-tx-2); font-size: 15px; }
+.n-dossier .row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* в ночной версии нет напарника, доски и вкладок — только телефон */
+.night.hq .partner, .night.hq .board-wrap, .night.hq .hq-tabs, .night.hq .goal-strip { display: none !important; }
+.night.hq { grid-template-columns: 1fr; }
+.night.hq .hq-center { grid-column: 1 / -1; }
+.night .hq-top { justify-content: space-between; }
+.night .n-hard { margin-left: auto; }
+
+/* ---------- титул ---------- */
+.n-title { position: fixed; inset: 0; overflow: hidden; display: grid; place-items: center; }
+.n-world { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .75; transition: opacity 1600ms var(--n-ease); }
+.n-title-in { position: relative; z-index: 2; display: grid; justify-items: center; text-align: center; gap: 14px; padding: 24px; animation: nFade 2400ms var(--n-ease); }
+.n-brand { color: var(--n-tx-3); letter-spacing: .3em; font-size: 11px; margin-bottom: 18px; }
+.n-clock { font: 200 clamp(84px, 20vw, 168px)/1 var(--n-font); letter-spacing: -.03em; color: rgba(232, 232, 236, .92); font-variant-numeric: tabular-nums; text-shadow: 0 0 60px rgba(58, 111, 216, .35); }
+.n-sub { margin: 0; color: var(--n-tx-2); font-size: clamp(16px, 2.2vw, 19px); max-width: 440px; text-wrap: balance; }
+.n-start { display: grid; justify-items: center; gap: 10px; margin-top: 26px; opacity: 0; transition: opacity 1400ms var(--n-ease); }
+.n-start.on { opacity: 1; }
+.n-start .v2btn { min-width: 180px; }
+.n-warn { margin: 6px 0 0; color: var(--n-tx-3); font-size: 13px; max-width: 360px; }
+.n-faint { margin: 0; color: var(--n-tx-3); font-size: 12px; }
+.n-langpick { display: grid; gap: 6px; }
+.n-title-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; padding: 0 22px; }
+.n-langs { display: flex; gap: 4px; }
+.n-langs button, .n-trainer { min-height: 36px; padding: 6px 10px; font: 400 12px var(--n-font); letter-spacing: .1em; color: var(--n-tx-3); }
+.n-langs button.on, .n-langs button:hover, .n-trainer:hover { color: var(--n-tx-1); }
+.n-black { position: fixed; inset: 0; z-index: 10; background: #000; opacity: 0; pointer-events: none; transition: opacity 1500ms var(--n-ease); }
+.n-title.going .n-black { opacity: 1; }
+/* 3D за телефоном (только на большом экране) */
+.night.hq .n-world { position: fixed; z-index: -1; opacity: .32; }
+/* текст титула читается поверх светящейся юрты */
+.n-title-in::before { content: ""; position: absolute; inset: -12% -30%; z-index: -1; background: radial-gradient(closest-side, rgba(5, 6, 10, .72), transparent); }

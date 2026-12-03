@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import caseJson from "../../content/case001/case.json";
 import type { Case, GameAction, GameState, Msg, Objective } from "../../engine/types";
 import type { StoryAction, StoryState } from "../story/types";
-import { freeAvailable } from "../story/engine";
+import { clockMin, freeAvailable } from "../story/engine";
+import { LockScreen } from "../../phone/LockScreen";
 import { W } from "./useStory";
 import { t } from "../../i18n/i18n";
 import { Ctx, type GameCtx, type Route } from "../../phone/ctx";
@@ -36,8 +37,9 @@ const START: Record<number, number> = { 0: 0, 1: 45, 2: 105, 3: 610 };
 const deliveredAt = new Map<number, number>();
 function facade(st: StoryState, shown: number): GameState {
   const base = (START[st.ch] ?? 0) * MIN;
-  const messages: Msg[] = st.msgs.filter((m) => m.chat !== "call" && m.n <= shown).map((m, i) => ({
-    seq: m.n, chat: m.chat, from: m.from, t: base + i * MIN * 0.6, textKey: m.key, ev: m.ev, forward: m.forward, report: m.report, hs: m.hs, senderHs: m.senderHs, voice: m.voice, system: m.system, me: m.me, readAt: m.seen ? (deliveredAt.get(m.n) ?? 0) + m.seen : undefined,
+  let cur = base;
+  const messages: Msg[] = st.msgs.filter((m) => m.chat !== "call" && m.n <= shown).map((m) => ({
+    seq: m.n, chat: m.chat, from: m.from, t: (cur = m.at ? clockMin(m.at) * MIN : cur + MIN * 0.6), img: m.img, textKey: m.key, ev: m.ev, forward: m.forward, report: m.report, hs: m.hs, senderHs: m.senderHs, voice: m.voice, system: m.system, me: m.me, readAt: m.seen ? (m.hist ? 1 : (deliveredAt.get(m.n) ?? 0) + m.seen) : undefined,
     parts: m.parts?.map((p) => ({ textKey: p.key, hs: p.hs, opens: p.opens })),
   }));
   const iso = st.vars.isolation ?? 0;
@@ -47,13 +49,13 @@ function facade(st: StoryState, shown: number): GameState {
     c_aiperi: 6 - Math.floor(iso / 2), c_class: st.vars.warned ? 7 : 3, c_teacher: 4, c_timur: st.vars.trust ? 7 : st.ch >= 1 ? 2 : 0, c_group: st.vars.in_group && !st.vars.left ? 7 : 0,
   };
   return {
-    caseId: "case001", elapsed: messages.at(-1)?.t ?? base, vars, opened: st.opened, unlocked: [], marked: st.marked, links: st.links,
+    caseId: "case001", elapsed: Math.max(messages.at(-1)?.t ?? base, st.vars.clock != null ? st.vars.clock * MIN : 0), vars, opened: st.opened, unlocked: [], marked: st.marked, links: st.links,
     decisions: st.vars.obeyed ? [{ nodeId: "n_group_4", choiceId: "delete", at: base }] : [], fired: [], firedTriggers: [], usedActions: (st.free ?? []).map((f) => f.id),
     messages, pending: {}, praised: [], seq: st.n, lastActionAt: 0, finished: false,
   };
 }
 
-export function PhoneV2({ st, act, focus, goalKey, onRevealDone, onNewEvidence, onAnx }: { st: StoryState; act: (a: StoryAction) => void; focus: string[]; goalKey?: string; onRevealDone: (done: boolean) => void; onNewEvidence?: () => void; onAnx?: (level: number) => void }) {
+export function PhoneV2({ st, act, focus, goalKey, onRevealDone, onNewEvidence, onAnx, onGlitch }: { st: StoryState; act: (a: StoryAction) => void; focus: string[]; goalKey?: string; onRevealDone: (done: boolean) => void; onNewEvidence?: () => void; onAnx?: (level: number) => void; onGlitch?: (level: number) => void }) {
   const [route, setRoute] = useState<Route>(() => JSON.parse(sessionStorage.getItem("ddkg.v2.route") ?? '{"app":"home"}'));
   const [stack, setStack] = useState<Route[]>(() => JSON.parse(sessionStorage.getItem("ddkg.v2.stack") ?? "[]"));
   useEffect(() => { sessionStorage.setItem("ddkg.v2.route", JSON.stringify(route)); sessionStorage.setItem("ddkg.v2.stack", JSON.stringify(stack)); }, [route, stack]);
@@ -79,6 +81,7 @@ export function PhoneV2({ st, act, focus, goalKey, onRevealDone, onNewEvidence, 
     const m = pending[0];
     const prev = st.msgs.find((x) => x.n === shown);
     const read = m.delay ?? (prev && !prev.me ? Math.min(3800, Math.max(1300, textOf(prev).split(/\s+/).length * 260)) : 700);
+    if (m.hist) { const h = setTimeout(() => setShown(m.n), 0); return () => clearTimeout(h); }
     if (m.me || m.system || m.chat === "call") { const h = setTimeout(() => { deliveredAt.set(m.n, Date.now()); setShown(m.n); }, m.delay ?? (m.me ? 300 : 900)); return () => clearTimeout(h); }
     let h2 = 0;
     const h1 = window.setTimeout(() => {
@@ -87,7 +90,8 @@ export function PhoneV2({ st, act, focus, goalKey, onRevealDone, onNewEvidence, 
         setTypingChat(null); deliveredAt.set(m.n, Date.now()); setShown(m.n);
         if (st.vars.pov && m.from === "timur") sound.warm(); // тепло приходит вместе с Тимуром
         const here = routeRef.current.app === "soz" && routeRef.current.arg === m.chat;
-        if (!here) { const g = facade(st, m.n).messages.find((x) => x.seq === m.n); if (g) setNotif(g); }
+        if (!here && !st.vars.locked) { const g = facade(st, m.n).messages.find((x) => x.seq === m.n); if (g) setNotif(g); }
+        if (m.glitch) onGlitch?.(m.glitch);
         navigator.vibrate?.(m.anx ? [25, 60, 25, 60, 25] : 25); sound.notify();
         if (m.anx) onAnx?.(m.anx);
       }, m.typing ?? Math.min(3400, Math.max(1200, textOf(m).length * 40)));
@@ -128,6 +132,11 @@ export function PhoneV2({ st, act, focus, goalKey, onRevealDone, onNewEvidence, 
     fx: (id) => ((id === "nav:back" ? backFocus : focusSet.has(id)) ? " focus" : ""),
     sound: true, setSound: () => {},
   };
+  // Экран погас: телефон лежит, пока не напишет Тимур. Тап по уведомлению — сразу в его чат.
+  const lockNotes = st.vars.locked ? s.messages.filter((m) => m.chat === "timur" && !m.me) : [];
+  const unlock = () => { act({ type: "unlock" }); setStack([{ app: "home" }]); setRoute({ app: "soz", arg: "timur" }); };
+  // Открытые чаты — для ожиданий «посмотрел папу и класс»
+  useEffect(() => { if (route.app === "soz" && route.arg && !st.opened.includes(`chat:${route.arg}`)) act({ type: "open", id: `chat:${route.arg}` }); }, [route.app, route.arg]);
   const App = { home: HomeScreen, soz: Messenger, lenta: Lenta, browser: Browser, search: Search, contacts: Contacts, notes: Notes, circle: Circle, settings: Settings }[route.app];
   const objective = goalKey ? ({ id: goalKey, textKey: goalKey, focus } as unknown as Objective) : undefined;
   const islandTap = () => { const a = focus.find((f) => f.startsWith("app:"))?.slice(4); if (a) { setStack([{ app: "home" }]); setRoute({ app: a as Route["app"] }); } };
@@ -136,6 +145,8 @@ export function PhoneV2({ st, act, focus, goalKey, onRevealDone, onNewEvidence, 
       <div className="hq-phone" ref={box}>
         <PhoneShell embedded light={route.app !== "home"} shake={false} net={null} objective={objective} onIsland={islandTap} onHome={home} inCall={false} onBack={route.app !== "home" ? back : undefined}>
           <App key={route.app + (route.arg ?? "")} />
+          {!!st.vars.locked && <LockScreen out={false} notes={lockNotes} onUnlock={unlock} />}
+          {!!st.vars.locked && lockNotes.length === 0 && <div className="n-off" aria-hidden />}
           {notif && <Notification key={notif.seq} m={notif} onClose={() => setNotif(null)} />}
           {toastKey && <div className="toast" role="status">{t(toastKey)}</div>}
         </PhoneShell>

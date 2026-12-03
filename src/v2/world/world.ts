@@ -58,7 +58,7 @@ function nodeTexture(icon: string, label: string, state: "locked" | "open" | "so
 }
 
 export type NodeInfo = { icon: string; label: string };
-export type WorldOpts = { mobile: boolean; nodes: NodeInfo[] };
+export type WorldOpts = { mobile: boolean; nodes: NodeInfo[]; night?: boolean };
 
 export class AlaTooWorld {
   private renderer: THREE.WebGLRenderer;
@@ -81,6 +81,16 @@ export class AlaTooWorld {
   private tiltSm = new THREE.Vector2();
   private visible = true;
   private lastView: "overview" | "yurt" | number = "overview";
+  private win?: { door: THREE.MeshStandardMaterial; light: THREE.PointLight; spill: THREE.SpriteMaterial; halo: THREE.SpriteMaterial; tunduk: THREE.MeshStandardMaterial };
+  /** Ночь: одно светящееся окно. 0 — холодный свет экрана, 1 — тёплый (Тимур). */
+  setWarmth(w: number) {
+    if (!this.win) return;
+    const c = new THREE.Color(0x3a6fd8).lerp(new THREE.Color(0xff8a3d), Math.max(0, Math.min(1, w)));
+    this.win.door.color.copy(c); this.win.door.emissive.copy(c); this.win.door.emissiveIntensity = 1.6 + w * 1.2;
+    this.win.light.color.copy(c); this.win.light.intensity = 5 + w * 7;
+    this.win.spill.color.copy(c); this.win.halo.color.copy(c); this.win.halo.opacity = 0.25 + w * 0.4;
+    this.win.tunduk.emissive.copy(c); this.win.tunduk.emissiveIntensity = 0.6 + w;
+  }
   private onVis = () => { this.visible = document.visibilityState === "visible"; };
 
   constructor(private canvas: HTMLCanvasElement, private opts: WorldOpts) {
@@ -88,10 +98,10 @@ export class AlaTooWorld {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: "high-performance", alpha: false });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.6 : 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = opts.night ? 0.9 : 1.05;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
-    this.scene.fog = new THREE.FogExp2(0x2a2160, 0.011);
+    this.scene.fog = new THREE.FogExp2(opts.night ? 0x05060b : 0x2a2160, opts.night ? 0.016 : 0.011);
     this.build();
     this.resize();
     if (!mobile) {
@@ -115,6 +125,7 @@ export class AlaTooWorld {
         void main(){
           float y = vP.y;
           vec3 zen = vec3(.035,.03,.12), mid = vec3(.16,.11,.38), hor = vec3(.55,.33,.62), warm = vec3(1.,.55,.42);
+          ${this.opts.night ? "zen = vec3(.006,.008,.018); mid = vec3(.018,.022,.045); hor = vec3(.05,.055,.09); warm = vec3(.12,.1,.12);" : ""}
           vec3 c = mix(hor, mid, smoothstep(-.02, .22, y)); c = mix(c, zen, smoothstep(.2, .75, y));
           c += warm * .35 * exp(-abs(y) * 14.) * smoothstep(.0, .6, -vP.z);
           vec2 uv = vec2(atan(vP.z, vP.x) * 80., asin(vP.y) * 80.);
@@ -133,10 +144,11 @@ export class AlaTooWorld {
     moonCore.position.copy(moon.position).add(new THREE.Vector3(0, 0, 1)); moonCore.lookAt(0, 3, 15); S.add(moonCore);
 
     // свет: лунный ключ + холодный заполняющий + тёплый от юрты
-    const hemi = new THREE.HemisphereLight(0x8a7cff, 0x1a1030, 0.9); S.add(hemi);
-    const moonLight = new THREE.DirectionalLight(0xd4ccff, 2.6); moonLight.position.set(-30, 40, -20); S.add(moonLight);
-    const rim = new THREE.DirectionalLight(0xff9ec0, 1.1); rim.position.set(40, 18, -60); S.add(rim);
-    const front = new THREE.DirectionalLight(0x6f86ff, 0.55); front.position.set(5, 10, 30); S.add(front);
+    const NL = this.opts.night ? 0.22 : 1;
+    const hemi = new THREE.HemisphereLight(this.opts.night ? 0x4a5a8a : 0x8a7cff, 0x1a1030, 0.9 * NL); S.add(hemi);
+    const moonLight = new THREE.DirectionalLight(this.opts.night ? 0xaab8e0 : 0xd4ccff, 2.6 * NL * 1.3); moonLight.position.set(-30, 40, -20); S.add(moonLight);
+    const rim = new THREE.DirectionalLight(0xff9ec0, 1.1 * NL * 0.4); rim.position.set(40, 18, -60); S.add(rim);
+    const front = new THREE.DirectionalLight(0x6f86ff, 0.55 * NL); front.position.set(5, 10, 30); S.add(front);
 
     // горы: три гребня, плоские грани (аниме-лоуполи), снег по высоте
     const ridge = (z: number, width: number, height: number, seed: number, rock: THREE.Color, snowAt: number, segs: number) => {
@@ -200,13 +212,15 @@ export class AlaTooWorld {
     halo.position.y = 2.1; halo.scale.set(2.6, 2.6, 1); yurt.add(halo);
 
     yurt.position.set(0, 0, 2); yurt.rotation.y = 0.15; S.add(yurt);
+    this.win = { door: door.material as THREE.MeshStandardMaterial, light: doorLight, spill: spill.material, halo: halo.material, tunduk: tunduk.material as THREE.MeshStandardMaterial };
+    if (this.opts.night) { river.visible = false; moonCore.visible = false; moon.scale.set(14, 14, 1); this.setWarmth(0); }
 
     // светлячки
     const N = this.opts.mobile ? 140 : 260; const fp = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) { fp[i * 3] = (Math.random() - 0.5) * 30; fp[i * 3 + 1] = Math.random() * 5 + 0.2; fp[i * 3 + 2] = (Math.random() - 0.5) * 24 - 2; }
     const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.BufferAttribute(fp, 3));
     this.fireflies = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.16, map: glowTexture("rgba(255,230,150,1)"), color: 0xffe0a0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    S.add(this.fireflies);
+    if (!this.opts.night) S.add(this.fireflies);
 
     // сеть мошенников: узлы в небе над долиной
     const narrow = (this.canvas.clientWidth || innerWidth) / (this.canvas.clientHeight || innerHeight) < 0.8;
