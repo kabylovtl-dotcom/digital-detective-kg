@@ -32,10 +32,12 @@ const MIN = 10; // «секунд» на игровую минуту — тол�
 const START: Record<number, number> = { 0: 0, 1: 45, 2: 105, 3: 610 };
 
 /** Переводит состояние истории в вид, понятный приложениям телефона из v1. */
+/** Когда сообщение появилось на экране — для «доставлено → прочитано». */
+const deliveredAt = new Map<number, number>();
 function facade(st: StoryState, shown: number): GameState {
   const base = (START[st.ch] ?? 0) * MIN;
   const messages: Msg[] = st.msgs.filter((m) => m.chat !== "call" && m.n <= shown).map((m, i) => ({
-    seq: m.n, chat: m.chat, from: m.from, t: base + i * MIN * 0.6, textKey: m.key, ev: m.ev, forward: m.forward, report: m.report, hs: m.hs, senderHs: m.senderHs, voice: m.voice, system: m.system, me: m.me,
+    seq: m.n, chat: m.chat, from: m.from, t: base + i * MIN * 0.6, textKey: m.key, ev: m.ev, forward: m.forward, report: m.report, hs: m.hs, senderHs: m.senderHs, voice: m.voice, system: m.system, me: m.me, readAt: m.seen ? (deliveredAt.get(m.n) ?? 0) + m.seen : undefined,
     parts: m.parts?.map((p) => ({ textKey: p.key, hs: p.hs, opens: p.opens })),
   }));
   const iso = st.vars.isolation ?? 0;
@@ -76,17 +78,18 @@ export function PhoneV2({ st, act, focus, goalKey, onRevealDone, onNewEvidence }
     if (!pending.length) return;
     const m = pending[0];
     const prev = st.msgs.find((x) => x.n === shown);
-    const read = prev && !prev.me ? Math.min(3800, Math.max(1300, textOf(prev).split(/\s+/).length * 260)) : 700;
-    if (m.me || m.system || m.chat === "call") { const h = setTimeout(() => setShown(m.n), m.me ? 300 : 900); return () => clearTimeout(h); }
+    const read = m.delay ?? (prev && !prev.me ? Math.min(3800, Math.max(1300, textOf(prev).split(/\s+/).length * 260)) : 700);
+    if (m.me || m.system || m.chat === "call") { const h = setTimeout(() => { deliveredAt.set(m.n, Date.now()); setShown(m.n); }, m.delay ?? (m.me ? 300 : 900)); return () => clearTimeout(h); }
     let h2 = 0;
     const h1 = window.setTimeout(() => {
       setTypingChat(m.chat);
       h2 = window.setTimeout(() => {
-        setTypingChat(null); setShown(m.n);
+        setTypingChat(null); deliveredAt.set(m.n, Date.now()); setShown(m.n);
+        if (st.vars.pov && m.from === "timur") sound.warm(); // тепло приходит вместе с Тимуром
         const here = routeRef.current.app === "soz" && routeRef.current.arg === m.chat;
         if (!here) { const g = facade(st, m.n).messages.find((x) => x.seq === m.n); if (g) setNotif(g); }
         navigator.vibrate?.(25); sound.notify();
-      }, Math.min(3400, Math.max(1200, textOf(m).length * 40)));
+      }, m.typing ?? Math.min(3400, Math.max(1200, textOf(m).length * 40)));
     }, read);
     return () => { clearTimeout(h1); clearTimeout(h2); };
   }, [st.msgs.length, shown]);

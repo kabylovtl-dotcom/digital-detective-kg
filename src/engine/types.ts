@@ -134,7 +134,7 @@ export type Case = {
 /** EXT: цель в Dynamic Island. focus — цепочка data-focus id, по которым ведём взгляд. */
 export type Objective = { id: string; textKey: string; when: Condition; done: Condition; focus: string[] };
 
-export type Msg = MessageDef & { seq: number; t: number; nodeId?: string; me?: boolean };
+export type Msg = MessageDef & { seq: number; t: number; nodeId?: string; me?: boolean; readAt?: number };
 
 export type GameState = {
   caseId: string;

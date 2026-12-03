@@ -41,6 +41,7 @@ const I = {
   calls: <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>,
   chats: <svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 3.5c5 0 9 3.4 9 7.6s-4 7.6-9 7.6c-1 0-2-.1-2.9-.4L5 20l1-3.6c-1.9-1.4-3-3.2-3-5.3 0-4.2 4-7.6 9-7.6Z" fill="currentColor" /></svg>,
   settings: <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.7" /><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>,
+  check: <svg width="12" height="11" viewBox="0 0 12 11" fill="none"><path d="M1 5.8 4.4 9 11 1.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>,
   checks: <svg width="18" height="11" viewBox="0 0 18 11" fill="none"><path d="M1 5.8 4.4 9 11 1.8M7.5 7.6 9 9l6.8-7.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
 
@@ -146,6 +147,9 @@ function ChatView({ chatId }: { chatId: string }) {
   const endRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const first = useRef(true);
+  // «Доставлено» (одна галочка) → «прочитано» (две), если у сообщения есть время прочтения
+  const [, tick] = useState(0);
+  useEffect(() => { const wait = msgs.filter((m) => m.readAt && m.readAt > Date.now()).map((m) => m.readAt! - Date.now()); if (!wait.length) return; const h = setTimeout(() => tick((x) => x + 1), Math.min(...wait) + 50); return () => clearTimeout(h); });
   const allShown = visible(chatId).length === s.messages.filter((m) => m.chat === chatId).length;
 
   useEffect(() => {
@@ -222,7 +226,7 @@ function ChatView({ chatId }: { chatId: string }) {
                 {m.voice ? <Voice m={m} /> : m.parts ? m.parts.map((p, k) => (
                   <span key={k} className={`part${p.opens ? " link" : ""}${p.opens ? fx(`link:${p.opens}`) : ""}`} onClick={p.opens ? (e) => { e.stopPropagation(); go({ app: "browser", arg: p.opens }); } : undefined}>{t(p.textKey)}{" "}</span>
                 )) : <span>{txt}</span>}
-                <span className="tg-time">{fmt(g, m.t)}{m.me && <i>{I.checks}</i>}</span>
+                <span className="tg-time">{fmt(g, m.t)}{m.me && <i className={m.readAt && m.readAt > Date.now() ? "tg-one" : ""}>{m.readAt && m.readAt > Date.now() ? I.check : I.checks}</i>}</span>
                 {isMarked(m) && <span className="tg-mark" aria-label={t("menu.marked")}>🔍</span>}
                 {!m.me && m.ev && fx(`mark:${m.ev}`) && !isMarked(m) && <button className={`markbtn${fx(`mark:${m.ev}`)}`} aria-label={t("menu.mark")} onClick={(e) => { e.stopPropagation(); setPicker(m); }}>🔍</button>}
               </div>

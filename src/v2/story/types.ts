@@ -18,9 +18,11 @@ export type Who = "akylai" | "aktan";
 export type MsgPart = { key: string; hs?: string; opens?: string };
 export type Beat = { id?: string } & (
   | { kind: "say"; who: Who; mood: Mood; key: string }
-  | { kind: "msg"; chat: string; from: string; key?: string; forward?: string; report?: string; parts?: MsgPart[]; ev?: string; hs?: string; senderHs?: string; voice?: number; system?: boolean }
+  | { kind: "msg"; chat: string; from: string; key?: string; forward?: string; report?: string; parts?: MsgPart[]; ev?: string; hs?: string; senderHs?: string; voice?: number; system?: boolean; me?: boolean; tid?: string; personal?: boolean; delay?: number; typing?: number; seen?: number }
   | { kind: "task"; key: string; hints: [string, string, string]; until: Cond; focus: string[]; apps?: string[] }
-  | { kind: "choice"; cid: string; key: string; options: { id: string; key: string; icon: string; effects: Eff[]; goto?: string; tone?: "safe" | "risky" | "neutral" }[]; when?: Cond }
+  | { kind: "choice"; cid: string; key: string; options: { id: string; key: string; icon: string; effects: Eff[]; goto?: string; tone?: "safe" | "risky" | "neutral"; reply?: string; warm?: boolean }[]; when?: Cond; pov?: boolean; chat?: string; tid?: string }
+  | { kind: "pov"; key: string } // плашка «Сейчас ты — Нурс»: детективы уходят, подсказок нет
+  | { kind: "rewind"; key: string } // перемотка: тот же чат, но с карточками тактик
   | { kind: "call"; cid: string; from: string; lines: string[]; options: { id: string; key: string; effects: Eff[]; reply?: string }[] }
   | { kind: "jump"; if?: Cond; goto: string }
   | { kind: "set"; effects: Eff[] }
@@ -37,9 +39,9 @@ export type FreeDef = {
   effects: Eff[]; reactions?: { chat: string; from: string; key: string; system?: boolean }[];
   conseqKey: string; tone: "good" | "bad" | "neutral";
 };
-export type Story = { free: FreeDef[]; conseq: Record<string, { key: string; tone: "good" | "bad" | "neutral" }>; chapters: Chapter[]; ranks: { id: string; key: string; minScore: number }[]; endings: { id: string; key: string; titleKey: string; tone: "safe" | "mixed" | "risky"; when: Cond }[] };
+export type Story = { tactics?: Record<string, string>; free: FreeDef[]; conseq: Record<string, { key: string; tone: "good" | "bad" | "neutral" }>; chapters: Chapter[]; ranks: { id: string; key: string; minScore: number }[]; endings: { id: string; key: string; titleKey: string; tone: "safe" | "mixed" | "risky"; when: Cond }[] };
 
-export type Delivered = { n: number; chat: string; from: string; key?: string; forward?: string; report?: string; parts?: MsgPart[]; ev?: string; hs?: string; senderHs?: string; voice?: number; system?: boolean; me?: boolean };
+export type Delivered = { n: number; chat: string; from: string; key?: string; forward?: string; report?: string; parts?: MsgPart[]; ev?: string; hs?: string; senderHs?: string; voice?: number; system?: boolean; me?: boolean; tid?: string; personal?: boolean; warm?: boolean; delay?: number; typing?: number; seen?: number };
 
 export type StoryState = {
   ch: number; // индекс главы

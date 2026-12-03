@@ -204,3 +204,38 @@
 .chs b { font-family: var(--f-display); font-size: 20px; color: #ffd6a0; }
 .chs:disabled { opacity: .4; }
 .cq-btns { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 14px 22px 22px; background: linear-gradient(180deg, rgba(15,13,51,0), #0f0d33 30%); }
+
+/* ---------- «Сейчас ты — Нурс» ---------- */
+.hq.pov .partner, .hq.pov .board-wrap, .hq.pov .hq-tabs, .hq.pov .goal-strip { display: none !important; }
+.hq.pov .hq-bg { filter: saturate(.3) brightness(.45); transition: filter 1.5s; }
+.hq.pov .hq-center { grid-column: 1 / -1; }
+.pov-card { position: fixed; inset: 0; z-index: 60; background: #000; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; padding: 24px; animation: fadeIn .8s; }
+.pov-card h1 { font-family: var(--f-display); font-size: clamp(28px, 6vw, 46px); }
+.pov-card p { max-width: 420px; color: #a9adc4; line-height: 1.5; }
+.pov-reply { position: fixed; z-index: 55; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(380px, 94vw); padding: 12px; border-radius: 22px; background: rgba(28,30,44,.86); backdrop-filter: blur(18px); box-shadow: 0 10px 40px rgba(0,0,0,.5); animation: prUp .35s ease-out; }
+@keyframes prUp { from { transform: translate(-50%, 30px); opacity: 0; } }
+.pr-quote { font-size: 13px; color: #c9cbe0; padding: 4px 6px 10px; } .pr-quote b { display: block; color: #6fd3ff; font-size: 12px; margin-bottom: 2px; }
+.pr-opts { display: grid; gap: 6px; }
+.pr-opts button { background: #2b86ff; color: #fff; padding: 11px 14px; border-radius: 18px; text-align: left; font-size: 15px; }
+.pr-opts button.silent { background: transparent; color: #9aa0b8; border: 1px solid #3a3d55; text-align: center; }
+
+/* ---------- Перемотка ---------- */
+.rewind { position: fixed; inset: 0; z-index: 60; background: rgba(6,8,20,.86); display: grid; place-items: center; overflow: auto; }
+.rw-col { position: relative; width: min(460px, 94vw); display: grid; gap: 12px; padding: 18px 0 28px; }
+.rw-head { text-align: center; letter-spacing: 2px; text-transform: uppercase; font-size: 13px; color: #9fb0ff; }
+.rw-chat { display: grid; gap: 6px; max-height: 40vh; overflow: auto; padding: 10px; border-radius: 18px; background: rgba(255,255,255,.04); filter: grayscale(.6); }
+.rw-chat.back .rw-b { animation: rwBack 2.2s ease-in both; }
+@keyframes rwBack { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-260px); opacity: 0; } }
+.rw-b { max-width: 82%; padding: 8px 12px; border-radius: 16px; font-size: 14px; line-height: 1.35; opacity: .55; }
+.rw-b.in { background: #2a2d40; justify-self: start; } .rw-b.out { background: #1f5fbf; justify-self: end; }
+.rw-b.now { opacity: 1; outline: 2px solid #ffcc33; box-shadow: 0 0 24px rgba(255,204,51,.35); }
+.rw-cards { display: grid; gap: 10px; animation: fadeIn .5s; }
+.rw-tac { background: #fff8e1; color: #2a2208; border-radius: 14px; padding: 12px 14px; transform: rotate(-.6deg); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.rw-tac small { color: #a07a00; font-weight: 700; } .rw-tac b { display: block; font-size: 18px; margin: 2px 0 4px; } .rw-tac p { font-size: 14px; line-height: 1.4; }
+.rw-tac.personal { background: #ffe0e6; color: #4a0d1c; transform: rotate(.8deg); }
+.rw-say { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; background: rgba(255,255,255,.08); border-radius: 14px; padding: 10px; }
+.rw-say img { width: 56px; height: 56px; object-fit: cover; object-position: top; border-radius: 50%; }
+.rw-say.big p { font-size: 19px; font-weight: 700; }
+.rw-note { color: #8a8fa8; font-size: 13px; text-align: center; }
+.trainer ol { display: grid; gap: 10px; padding-left: 20px; text-align: left; line-height: 1.45; }
+.tg-one { opacity: .7; }

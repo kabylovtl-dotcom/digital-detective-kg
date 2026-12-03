@@ -4,6 +4,9 @@ import caseJson from "../../content/case001/case.json";
 import type { Story, StoryAction, StoryState } from "../story/types";
 import { initStory, storyStep, type World } from "../story/engine";
 import { asset } from "../../asset";
+import { getHeard } from "../introTimeline";
+/** Новая история: ответ из «Заметок» вступления подставляется в переменные (только в памяти вкладки). */
+const fresh = (): StoryState => { const s = initStory(); s.vars.heard = getHeard(); return s; };
 
 export const W: World = { story: storyJson as unknown as Story, flags: (caseJson as any).flags };
 const KEY = "ddkg.v2";
@@ -15,7 +18,7 @@ const saveCp = (ch: number, st: StoryState) => { const cp = readCp(); cp[ch] = s
 export function useStory() {
   const [s, setS] = useState<StoryState>(() => {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
-    const st = saved ? storyStep(W, { free: [], ...saved }, { type: "sync" }) : storyStep(W, initStory(), { type: "sync" });
+    const st = saved ? storyStep(W, { free: [], ...saved }, { type: "sync" }) : storyStep(W, fresh(), { type: "sync" });
     if (!readCp()[st.ch]) saveCp(st.ch, st);
     return st;
   });
@@ -39,7 +42,7 @@ export function useStory() {
   };
   const reset = () => {
     sessionStorage.removeItem(CP); sessionStorage.removeItem("ddkg.v2.intro"); clearPhone();
-    const n = storyStep(W, initStory(), { type: "sync" }); saveCp(0, n); put(n); setEpoch((e) => e + 1);
+    const n = storyStep(W, fresh(), { type: "sync" }); saveCp(0, n); put(n); setEpoch((e) => e + 1);
   };
   const available = () => Object.keys(readCp()).map(Number).sort();
   return { s, act, reset, replay, epoch, available };

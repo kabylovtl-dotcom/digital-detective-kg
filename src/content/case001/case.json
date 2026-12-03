@@ -42,6 +42,12 @@
    "kind": "family"
   },
   {
+   "id": "papa",
+   "nameKey": "char.papa",
+   "avatar": "#8E9EAB,#5D6D7E",
+   "kind": "family"
+  },
+  {
    "id": "erlan",
    "nameKey": "char.erlan",
    "avatar": "#43E8D8,#3A7BD5",
@@ -125,6 +131,11 @@
    "id": "mama",
    "titleKey": "char.mama",
    "avatar": "#FF9A8B,#FF6A88"
+  },
+  {
+   "id": "papa",
+   "titleKey": "char.papa",
+   "avatar": "#8E9EAB,#5D6D7E"
   },
   {
    "id": "erlan",

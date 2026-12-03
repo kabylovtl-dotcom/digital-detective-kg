@@ -13,6 +13,7 @@ import "../v2.css";
 import "./hq.css";
 import { Hero, type HeroMood } from "../Hero";
 import { World3D } from "../world/World3D";
+import { Rewind } from "./Rewind";
 
 const SOLVED_AFTER = [1, 3, 4, 4];
 const FOCUS = [0, 2, 3, -1];
@@ -138,6 +139,41 @@ function Call({ st, b, onPick }: { st: StoryState; b: Extract<Beat, { kind: "cal
   );
 }
 
+/** «Сейчас ты — Нурс»: детективы уходят, подсказок нет. */
+function PovCard({ text, onGo }: { text: string; onGo: () => void }) {
+  return (
+    <div className="pov-card">
+      <h1>{text}</h1>
+      <p>{t("c2.pov.sub")}</p>
+      <button className="v2btn primary" onClick={onGo}>📱 {t("c2.pov.go")}</button>
+    </div>
+  );
+}
+/** Ответ Нурса в проходе 1: варианты как подсказки клавиатуры, «промолчать» всегда есть. Ничего не оценивается. */
+function Reply({ st, b, onPick }: { st: StoryState; b: Extract<Beat, { kind: "choice" }>; onPick: (id: string) => void }) {
+  const last = [...st.msgs].reverse().find((m) => m.tid === b.tid && !m.me);
+  return (
+    <div className="pov-reply">
+      {last && <div className="pr-quote"><b>{t("char.timur")}</b>{t(last.key ?? "")}</div>}
+      <div className="pr-opts">{b.options.map((o) => (
+        <button key={o.id} className={o.reply ? "" : "silent"} onClick={() => { navigator.vibrate?.(10); onPick(o.id); }}>{t(o.key)}</button>
+      ))}</div>
+    </div>
+  );
+}
+function Trainer({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="modal-layer" onClick={onClose}>
+      <div className="conseq trainer" onClick={(e) => e.stopPropagation()}>
+        <h2>{t("trainer.title")}</h2>
+        <ol>{["trainer.q1", "trainer.q2", "trainer.q3"].map((k) => <li key={k}>{t(k)}</li>)}</ol>
+        <p className="cq-hint">⚠️ {t("trainer.note")}</p>
+        <button className="v2btn primary" onClick={onClose}>{t("trainer.close")}</button>
+      </div>
+    </div>
+  );
+}
+
 function Final({ text, onDone }: { text: string; onDone: (a: string[]) => void }) {
   const [v, setV] = useState(["", "", ""]);
   return (
@@ -208,6 +244,7 @@ function Consequences({ st, onReplay, onNext }: { st: StoryState; onReplay: () =
 
 function Dossier({ st, onAgain, onChapter, available }: { st: StoryState; onAgain: () => void; onChapter: (ch: number) => void; available: number[] }) {
   const e = ending(W, st); const r = rank(W, st);
+  const [tr, setTr] = useState(false);
   return (
     <div className="map-layer">
       <World3D progress={4} current={-1} view="overview" />
@@ -222,7 +259,9 @@ function Dossier({ st, onAgain, onChapter, available }: { st: StoryState; onAgai
           <small>{t("ui.chapters")}</small>
           <div>{W.story.chapters.map((c, i) => <button key={c.id} className="chs" disabled={!available.includes(i)} onClick={() => onChapter(i)}><b>{c.num}</b><span>{t(c.titleKey)}</span></button>)}</div>
         </div>
+        <button className="v2btn ghost" onClick={() => setTr(true)}>👩‍🏫 {t("trainer.btn")}</button>
         <button className="v2btn ghost" onClick={onAgain}>{t("ui.again2")}</button>
+        {tr && <Trainer onClose={() => setTr(false)} />}
       </div>
     </div>
   );
@@ -256,6 +295,9 @@ export default function Game() {
     return () => { clearTimeout(a); clearTimeout(b2); };
   }, [s.ch, s.pc, ready, s.marked.length, s.opened.length]);
   const [muted, setMuted] = useState(sfx.muted);
+  const pov = !s.done && s.vars.pov === 1;
+  useEffect(() => { sound.hum(pov && !muted); if (pov) setTab("phone"); }, [pov, muted]);
+  useEffect(() => () => sound.hum(false), []);
 
   let overlay: React.ReactNode = null;
   const doReplay = (ch: number) => { replay(ch); setIntro(ch - 1); setConseqDone(""); };
@@ -264,6 +306,9 @@ export default function Game() {
   else if (b && ready) {
     if (b.kind === "say") overlay = <Dialogue key={`${s.ch}.${s.pc}`} who={b.who} mood={b.mood} text={t(b.key)} onNext={() => act({ type: "next" })} />;
     else if (b.kind === "board") overlay = <Dialogue key={`${s.ch}.${s.pc}`} who={b.who} mood="think" text={t(b.key)} flag={b.flag} onNext={() => { act({ type: "next" }); boardPulse(); sfx.pin(); }} />;
+    else if (b.kind === "pov") overlay = <PovCard text={t(b.key)} onGo={() => { sfx.choose(); act({ type: "next" }); }} />;
+    else if (b.kind === "rewind") overlay = <Rewind key={`${epoch}.${s.ch}`} st={s} onDone={() => act({ type: "next" })} />;
+    else if (b.kind === "choice" && b.pov) overlay = <Reply st={s} b={b} onPick={(id) => act({ type: "choose", option: id })} />;
     else if (b.kind === "choice") overlay = <Choice b={b} onPick={(id) => act({ type: "choose", option: id })} />;
     else if (b.kind === "call") overlay = <Call st={s} b={b} onPick={(id) => act({ type: "choose", option: id })} />;
     else if (b.kind === "final") overlay = <Final text={t(b.key)} onDone={(a) => act({ type: "final", actions: a })} />;
@@ -272,7 +317,7 @@ export default function Game() {
   }
   const focus = task && ready ? task.focus : [];
   return (
-    <div className={`v2 hq tab-${tab}`}>
+    <div className={`v2 hq tab-${tab}${pov ? " pov" : ""}`}>
       <div className="hq-bg" />
       <header className="hq-top">
         <button className="mute" aria-label="sound" onClick={() => { sfx.toggle(); setMuted(sfx.muted); }}>{muted ? "🔇" : "🔊"}</button>
