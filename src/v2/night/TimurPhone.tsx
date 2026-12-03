@@ -10,14 +10,14 @@ export function TimurPhone({ onDone }: { onDone: () => void }) {
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (n >= names.length) { // все 40 на месте — список возвращается к Нурсу
-      const h = setTimeout(() => list.current?.querySelector(".you")?.scrollIntoView({ behavior: "smooth", block: "center" }), 900);
+      const h = setTimeout(() => list.current?.querySelector(".you")?.scrollIntoView({ behavior: "smooth", block: "center" }), 500);
       return () => clearTimeout(h);
     }
     const h = setTimeout(() => {
       setN(n + 1);
       if (n % 4 === 0) sound.notify();
       list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
-    }, n < 6 ? 420 : 130);
+    }, n < 6 ? 260 : 80);
     return () => clearTimeout(h);
   }, [n]);
   // Одна ночь: все сообщения ушли между 23:20 и 00:40, Нурсу — в 00:13

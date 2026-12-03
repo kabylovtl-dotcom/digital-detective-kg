@@ -15,13 +15,13 @@ export default function Title() {
   const [picked, setPicked] = useState(langChosen());
   const [ready, setReady] = useState(false);
   const [go, setGo] = useState(false);
-  useEffect(() => { if (!picked) return; const h = setTimeout(() => setReady(true), 1500); return () => clearTimeout(h); }, [picked]);
+  useEffect(() => { if (!picked) return; const h = setTimeout(() => setReady(true), 1000); return () => clearTimeout(h); }, [picked]);
   const start = async () => {
     await askGyro();
     sound.hum(true); // первый звук — после тапа: комнатный гул
     setGo(true);
     for (const k of ["ddkg.v2", "ddkg.v2.cp", "ddkg.v2.intro", "ddkg.v2.route", "ddkg.v2.stack"]) sessionStorage.removeItem(k);
-    setTimeout(() => navigate("/game"), 1600);
+    setTimeout(() => navigate("/game"), 1200);
   };
   return (
     <div className={`v2 night n-title${go ? " going" : ""}`}>
