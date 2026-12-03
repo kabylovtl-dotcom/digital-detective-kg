@@ -168,6 +168,7 @@ function Trainer({ onClose }: { onClose: () => void }) {
         <h2>{t("trainer.title")}</h2>
         <ol>{["trainer.q1", "trainer.q2", "trainer.q3"].map((k) => <li key={k}>{t(k)}</li>)}</ol>
         <p className="cq-hint">⚠️ {t("trainer.note")}</p>
+        <p className="cq-hint">💓 {t("trainer.anx")}</p>
         <button className="v2btn primary" onClick={onClose}>{t("trainer.close")}</button>
       </div>
     </div>
