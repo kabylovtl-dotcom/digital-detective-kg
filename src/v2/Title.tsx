@@ -13,7 +13,7 @@ export default function Title() {
   const cur = useLang();
   const [picked, setPicked] = useState(langChosen());
   const [go, setGo] = useState(false);
-  const start = async () => { await askGyro(); setGo(true); setTimeout(() => navigate("/prologue"), 1400); };
+  const start = async () => { await askGyro(); setGo(true); setTimeout(() => navigate("/intro"), 1400); };
   return (
     <div className={`v2 title3d${go ? " going" : ""}`}>
       <World3D progress={0} current={-1} view={go ? "yurt" : "overview"} />

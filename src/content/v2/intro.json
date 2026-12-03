@@ -1,0 +1,43 @@
+{
+ "silenceMs": 1500,
+ "durationMs": 47500,
+ "audio": "/audio/intro-mother-{lang}.mp3",
+ "fallbackLang": "ky",
+ "cues": [
+  {
+   "key": "intro.s1",
+   "from": 1500,
+   "to": 6500
+  },
+  {
+   "key": "intro.s2",
+   "from": 7000,
+   "to": 14500
+  },
+  {
+   "key": "intro.s3",
+   "from": 15000,
+   "to": 21000
+  },
+  {
+   "key": "intro.s4",
+   "from": 21500,
+   "to": 27500
+  },
+  {
+   "key": "intro.s5",
+   "from": 28000,
+   "to": 32500
+  },
+  {
+   "key": "intro.s6",
+   "from": 33500,
+   "to": 38500
+  },
+  {
+   "key": "intro.s7",
+   "from": 39500,
+   "to": 46500
+  }
+ ]
+}

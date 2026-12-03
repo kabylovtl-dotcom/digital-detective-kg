@@ -8,6 +8,7 @@ import "./styles/ios-light.css";
 
 const routes: Record<string, React.LazyExoticComponent<() => JSX.Element>> = {
   "/": lazy(() => import("./v2/Title")),
+  "/intro": lazy(() => import("./v2/Intro")),
   "/prologue": lazy(() => import("./v2/Prologue")),
   "/game": lazy(() => import("./v2/hq/Game")),
   "/v1": lazy(() => import("./routes/Home")),
