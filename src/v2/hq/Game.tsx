@@ -11,6 +11,11 @@ import { navigate } from "../../nav";
 import { sound, sfx } from "../../sound";
 import "../v2.css";
 import "./hq.css";
+import "../../styles/night.css";
+import "../../phone/night-phone.css";
+import { NightFx } from "../night/NightFx";
+import { Pause } from "../night/Pause";
+import { warmthOf } from "../night/fx";
 import { Hero, type HeroMood } from "../Hero";
 import { World3D } from "../world/World3D";
 import { Rewind } from "./Rewind";
@@ -300,10 +305,12 @@ export default function Game() {
   const [anx, setAnx] = useState(0);
   const deciding = b?.kind === "choice" || b?.kind === "call";
   useEffect(() => { if (anx && !deciding && b?.kind !== "msg") { const h = setTimeout(() => setAnx(0), 1500); return () => clearTimeout(h); } }, [s.ch, s.pc]);
-  useEffect(() => { sound.anxiety(muted ? 0 : anx); }, [anx, muted]);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => { sound.anxiety(muted || paused ? 0 : anx); }, [anx, muted, paused]);
   useEffect(() => () => sound.anxiety(0), []);
   const pov = !s.done && s.vars.pov === 1;
-  useEffect(() => { sound.hum(pov && !muted); if (pov) setTab("phone"); }, [pov, muted]);
+  useEffect(() => { sound.hum(pov && !muted && !paused); if (pov) setTab("phone"); }, [pov, muted, paused]);
+  const warmth = pov ? warmthOf(s.msgs.filter((m) => m.tid && !m.me).length) : 0;
   useEffect(() => () => sound.hum(false), []);
 
   let overlay: React.ReactNode = null;
@@ -324,12 +331,14 @@ export default function Game() {
   }
   const focus = task && ready ? task.focus : [];
   return (
-    <div className={`v2 hq tab-${tab}${pov ? " pov" : ""}${anx ? ` anx anx-${anx}` : ""}`}>
+    <div className={`v2 night hq tab-${tab}${pov ? " pov" : ""}${anx ? ` anx anx-${anx}` : ""}`} style={{ ["--warmth" as string]: warmth }}>
       <div className="hq-bg" />
+      <NightFx />
       <header className="hq-top">
         <button className="mute" aria-label="sound" onClick={() => { sfx.toggle(); setMuted(sfx.muted); }}>{muted ? "🔇" : "🔊"}</button>
         <button className="logo-s" onClick={() => navigate("/")}>DIGITAL DETECTIVE 🔍</button>
         <div className="chip-ch">{t("ui.chapter")} {chapter(W, s).num} · {t(chapter(W, s).titleKey)}</div>
+        <button className="n-hard" onClick={() => setPaused(true)}>{t("pause.btn")}</button>
         {schemeMode && <div className="goal-top">{t((b as Extract<Beat, { kind: "scheme" }>).key)}</div>}
       </header>
       <Partner st={s} nudge={nudge} onHint={() => act({ type: "hint" })} />
@@ -342,6 +351,7 @@ export default function Game() {
         {(["phone", "board", "partner"] as const).map((k) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{{ phone: "📱", board: "📌", partner: "💡" }[k]} {t(`ui.${k}`)}{k === "board" && s.board.length ? ` ${s.board.length}` : ""}</button>)}
       </nav>
       {overlay}
+      {paused && <Pause onBack={() => setPaused(false)} />}
     </div>
   );
 }

@@ -1,0 +1,132 @@
+/* ===== «Ночь»: дизайн-система тёмной версии. Действует только под .night — v1 не затронут. ===== */
+.night {
+  /* фон */
+  --n-bg-0: #07080c; --n-bg-1: #0b0d13; --n-bg-2: #0e1118; --n-bg-3: #141822; --n-line: #1c212c;
+  /* текст */
+  --n-tx-1: #e8e8ec; --n-tx-2: #8a8f9c; --n-tx-3: #4b505c;
+  /* свет: холодный — экран; тёплый — только Тимур; красный — только перемотка */
+  --n-cold: #3a6fd8; --n-cold-2: #5b8cff;
+  --n-warm: #ffb36b; --n-warm-2: #ff8a3d;
+  --n-alarm: #c2413b;
+  --warmth: 0; /* 0..1, ставит игра */
+  /* движение: медленно, без пружин */
+  --n-ease: cubic-bezier(.4, 0, .2, 1);
+  --n-t1: 600ms; --n-t2: 900ms; --n-t3: 1200ms;
+  /* шрифт: системный, кириллица и ң ө ү без загрузки */
+  --n-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --f-display: var(--n-font); --f-body: var(--n-font);
+  background: var(--n-bg-0); color: var(--n-tx-1); font-family: var(--n-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- свет, виньетка, зерно ---------- */
+.n-fx { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.n-light { position: absolute; inset: -10%; transition: opacity var(--n-t3) var(--n-ease); }
+.n-light.cold { background: radial-gradient(38% 46% at 50% 54%, rgba(58, 111, 216, .26), rgba(58, 111, 216, .06) 55%, transparent 75%); opacity: calc(1 - var(--warmth)); }
+.n-light.warm { background: radial-gradient(40% 48% at 50% 54%, rgba(255, 150, 80, .30), rgba(255, 138, 61, .08) 55%, transparent 75%); opacity: var(--warmth); }
+.n-fx.dark .n-light { opacity: 0; }
+.n-vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 50%, transparent 45%, rgba(0, 0, 0, .55) 80%, rgba(0, 0, 0, .85)); }
+.n-grain { position: absolute; inset: -40px; background-image: var(--n-grain, none); background-size: 96px 96px; opacity: .05; animation: nGrain .6s steps(6) infinite; }
+@keyframes nGrain {
+  0% { transform: translate(0, 0); } 17% { transform: translate(-23px, 11px); } 33% { transform: translate(13px, -29px); }
+  50% { transform: translate(-31px, -7px); } 67% { transform: translate(29px, 19px); } 83% { transform: translate(-9px, 31px); }
+}
+
+/* ---------- типографика ---------- */
+.night h1, .night h2, .night h3 { font-family: var(--n-font); font-weight: 400; letter-spacing: .01em; text-transform: none; text-shadow: none; text-wrap: balance; }
+.night h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; }
+.night h2 { font-size: clamp(22px, 3.6vw, 28px); line-height: 1.25; }
+.night p { line-height: 1.5; }
+.n-muted { color: var(--n-tx-2); } .n-faint { color: var(--n-tx-3); }
+
+/* ---------- кнопки: только два вида, тихие ---------- */
+.night .v2btn, .night .q {
+  min-height: 48px; padding: 12px 22px; border-radius: 12px; font: 500 16px/1.2 var(--n-font); letter-spacing: 0; text-transform: none;
+  background: transparent; color: var(--n-tx-2); border: 0; box-shadow: none; text-shadow: none; animation: none;
+  transition: color var(--n-t1) var(--n-ease), background-color var(--n-t1) var(--n-ease);
+}
+.night .v2btn.ghost, .night .q { text-decoration: underline; text-decoration-color: var(--n-tx-3); text-underline-offset: 6px; backdrop-filter: none; }
+.night .v2btn.primary, .night .q.solid { background: rgba(232, 232, 236, .08); color: var(--n-tx-1); text-decoration: none; }
+.night .v2btn:hover, .night .q:hover, .night .v2btn:focus-visible, .night .q:focus-visible { color: var(--n-tx-1); box-shadow: none; }
+.night .v2btn.primary:hover, .night .q.solid:hover { background: rgba(232, 232, 236, .13); }
+.night .v2btn:active, .night .q:active { transform: none; background: rgba(232, 232, 236, .16); }
+.night .v2btn.small { min-height: 40px; font-size: 14px; padding: 8px 14px; }
+.night .v2btn.big { animation: none; }
+
+/* ---------- шапка и фон штаба ---------- */
+.night .hq-bg { background: var(--n-bg-0) !important; }
+.night .hq-bg::after { display: none; }
+.night .hq-top { color: var(--n-tx-2); }
+.night .logo-s { color: var(--n-tx-3); text-shadow: none; font-weight: 500; letter-spacing: .12em; font-size: 12px; }
+.night .chip-ch { background: none; color: var(--n-tx-2); font-weight: 400; letter-spacing: .04em; }
+.night .mute { opacity: .55; filter: grayscale(1); }
+.n-hard { margin-left: auto; min-height: 36px; padding: 6px 12px; border-radius: 10px; font: 400 14px var(--n-font); color: var(--n-tx-2); background: rgba(232, 232, 236, .05); transition: color var(--n-t1) var(--n-ease); }
+.n-hard:hover { color: var(--n-tx-1); }
+
+/* ---------- слои и карточки ---------- */
+.night .modal-layer { background: rgba(7, 8, 12, .86); backdrop-filter: none; -webkit-backdrop-filter: none; animation: nFade var(--n-t2) var(--n-ease); }
+.night .dlg-layer { background: linear-gradient(0deg, rgba(7, 8, 12, .92), rgba(7, 8, 12, .4) 60%, rgba(7, 8, 12, .1)); }
+.night .decision, .night .conseq, .night .mission, .night .glass {
+  background: var(--n-bg-2) !important; border: 1px solid var(--n-line) !important; border-radius: 16px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; color: var(--n-tx-1);
+}
+.night .mission p, .night .cq-empty, .night .cq-hint { color: var(--n-tx-2); }
+.night .m-chapter { color: var(--n-tx-3); letter-spacing: .14em; font-weight: 500; }
+.night .opt { background: transparent; border: 1px solid var(--n-line); border-radius: 12px; font: 400 17px/1.4 var(--n-font); color: var(--n-tx-1); animation: nFade var(--n-t1) var(--n-ease) backwards; }
+.night .opt:hover { background: rgba(232, 232, 236, .05); border-color: var(--n-tx-3); transform: none; }
+.night .opt .oi { filter: grayscale(1); opacity: .7; }
+.night .decision textarea, .night .n-input { background: var(--n-bg-1); color: var(--n-tx-1); border: 1px solid var(--n-line); border-radius: 12px; font: 16px/1.5 var(--n-font); padding: 12px 14px; }
+.night .dbox { background: rgba(11, 13, 19, .96) !important; border: 1px solid var(--n-line) !important; box-shadow: 0 20px 60px rgba(0, 0, 0, .6) !important; }
+.night .dname { color: var(--n-tx-2) !important; text-shadow: none !important; font-weight: 500; }
+.night .cq { background: rgba(232, 232, 236, .04); }
+.night .cq.good, .night .cq.bad { background: rgba(232, 232, 236, .04); }
+.night .cq.good .cq-ic, .night .cq.bad .cq-ic, .night .cq.neutral .cq-ic { background: var(--n-bg-3); color: var(--n-tx-2); }
+.night .cq-btns { background: linear-gradient(180deg, transparent, var(--n-bg-2) 30%); }
+.night .board { background: var(--n-bg-1) !important; border: 1px solid var(--n-line); box-shadow: none; }
+.night .board h3, .night .board .muted { color: var(--n-tx-2); }
+.night .p-card { border: 1px solid var(--n-line); box-shadow: none; }
+.night .goal, .night .hint-bubble { background: var(--n-bg-2); color: var(--n-tx-1); border: 1px solid var(--n-line); }
+.night .rules-mini span { color: var(--n-tx-3); }
+
+/* «Ты — Нурс» и ответы */
+.night .pov-card { background: var(--n-bg-0); }
+.night .pov-card p { color: var(--n-tx-2); }
+.night .pov-reply { background: rgba(14, 17, 24, .97); border: 1px solid var(--n-line); box-shadow: 0 20px 60px rgba(0, 0, 0, .7); }
+
+/* перемотка: красный акцент только здесь */
+.night .rw-head { color: var(--n-alarm); }
+.night .rw-chat { background: rgba(232, 232, 236, .03); }
+.night .rw-b.in { background: var(--n-bg-3); } .night .rw-b.out { background: #1d2a44; }
+.night .rw-b.now { outline: 1px solid var(--n-alarm); box-shadow: 0 0 28px rgba(194, 65, 59, .3); }
+.night .rw-tac, .night .rw-tac.personal { background: var(--n-bg-2); color: var(--n-tx-1); border: 1px solid var(--n-line); border-left: 3px solid var(--n-alarm); transform: none; box-shadow: none; }
+.night .rw-tac small { color: var(--n-alarm); }
+.night .rw-tac p { color: var(--n-tx-2); }
+.night .rw-say { background: rgba(232, 232, 236, .04); }
+.night .rw-note { color: var(--n-tx-3); }
+
+/* ---------- «Мне тяжело» ---------- */
+.n-pause { position: fixed; inset: 0; z-index: 400; background: rgba(7, 8, 12, .97); display: grid; place-items: center; padding: 24px; animation: nFade var(--n-t2) var(--n-ease); }
+.n-pause .in { width: min(440px, 100%); display: grid; gap: 18px; justify-items: center; text-align: center; }
+.n-pause p { margin: 0; color: var(--n-tx-2); }
+.n-breath { width: 120px; height: 120px; border-radius: 50%; border: 1px solid var(--n-tx-3); display: grid; place-items: center; position: relative; }
+.n-breath::before { content: ""; position: absolute; inset: 18px; border-radius: 50%; background: rgba(91, 140, 255, .14); animation: nBreath 8s var(--n-ease) infinite; }
+.n-breath span { position: relative; color: var(--n-tx-2); font-size: 14px; }
+@keyframes nBreath { 0%, 100% { transform: scale(.55); } 50% { transform: scale(1.15); } }
+.n-help { width: 100%; padding: 14px 16px; border-radius: 12px; background: var(--n-bg-2); border: 1px solid var(--n-line); color: var(--n-tx-1); font-size: 15px; }
+.n-pause .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+@keyframes nFade { from { opacity: 0; } }
+
+/* ---------- меньше движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .n-grain { animation: none; }
+  .n-breath::before { animation: none; transform: scale(.9); }
+  .night *, .night *::before, .night *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+/* ответы Нурса: тихие, тёплые варианты ничем не выделены — никаких подсказок */
+.night .pr-quote { color: var(--n-tx-2); }
+.night .pr-quote b { color: var(--n-tx-1); font-weight: 500; }
+.night .pr-opts button { background: rgba(232, 232, 236, .07); color: var(--n-tx-1); border-radius: 14px; transition: background-color var(--n-t1) var(--n-ease); }
+.night .pr-opts button:hover { background: rgba(232, 232, 236, .12); }
+.night .pr-opts button.silent { background: transparent; color: var(--n-tx-2); border: 1px solid var(--n-line); }

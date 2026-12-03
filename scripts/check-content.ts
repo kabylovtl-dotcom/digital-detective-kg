@@ -79,9 +79,9 @@ const scan = (dict: Record<string, string>, name: string) => {
 };
 scan(ru, "text.ru"); scan(uiRu, "i18n.ru");
 const v2 = (f: string) => JSON.parse(fs.readFileSync(new URL(`../src/content/v2/${f}`, import.meta.url), "utf8"));
-scan(v2("story.ru.json"), "v2.story"); scan(v2("prologue.ru.json"), "v2.prologue");
+scan(v2("story.ru.json"), "v2.story"); scan(v2("prologue.ru.json"), "v2.prologue"); scan(v2("night.ru.json"), "v2.night");
 for (const [name, d] of [["ky", uiKy], ["en", uiEn]] as const) {
-  for (const k of [...Object.keys(v2("story.ru.json")), ...Object.keys(v2("prologue.ru.json"))]) if (!(k in d)) err(`${name}: нет перевода ${k}`);
+  for (const k of [...Object.keys(v2("story.ru.json")), ...Object.keys(v2("prologue.ru.json")), ...Object.keys(v2("night.ru.json"))]) if (!(k in d)) err(`${name}: нет перевода ${k}`);
 }
 
 const unchecked = 0;

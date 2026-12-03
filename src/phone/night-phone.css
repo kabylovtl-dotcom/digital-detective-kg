@@ -1,0 +1,104 @@
+/* ===== Телефон Нурса ночью: тёмная тема iOS + Telegram night. Только под .night. ===== */
+.night .phone {
+  --l-bg: #0b0d13; --l-group: #07080c; --l-cell: #12151d; --l-text: #e8e8ec; --l-2: #b9bcc6; --l-gray: #8a8f9c; --l-sep: rgba(232,232,236,.08);
+  --l-blue: #5b8cff; --l-green: #3fae6a; --l-red: #d0524b; --l-bubble: #16181f; --l-fill: rgba(232,232,236,.07);
+  /* «автояркость»: ночью экран чуть приглушён */
+  --n-bright: .94;
+}
+.night .phone .screen { filter: brightness(var(--n-bright)); transition: filter var(--n-t3) var(--n-ease); }
+@media (min-width: 640px) and (min-height: 700px) {
+  .night .phone { box-shadow: 0 0 0 11px #0a0b0e, 0 0 0 12px #2a2c31, 0 0 0 13px #15161a, 0 40px 90px rgba(0,0,0,.8); }
+}
+.night .room { background: transparent; }
+.night .phone.light-ui .statusbar, .night .statusbar { color: #e8e8ec; }
+
+/* --- экран блокировки и обои: глубокая ночь, без ярких пятен --- */
+.night .wallpaper, .night .lock { background:
+  radial-gradient(70% 45% at 50% 0%, rgba(58,111,216,.20), transparent 70%),
+  radial-gradient(60% 40% at 80% 100%, rgba(40,50,90,.35), transparent 70%),
+  linear-gradient(180deg, #0a0d18, #05060a) !important; }
+.night .lock { transition: opacity var(--n-t2) var(--n-ease), filter var(--n-t2) var(--n-ease); }
+.night .lock .time { font-weight: 300; color: rgba(232,232,236,.92); text-shadow: none; letter-spacing: -2px; font-family: var(--n-font); }
+.night .lock .date { font-weight: 400; color: rgba(232,232,236,.7); }
+.night .lock .round { background: rgba(232,232,236,.08); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.night .lock .hint { color: rgba(232,232,236,.45); }
+/* экран погас */
+.night .phone.off .screen > * { opacity: 0; transition: opacity var(--n-t1) var(--n-ease); }
+.night .phone.off .screen { background: #000; }
+
+/* --- уведомления --- */
+.night .ncard { background: rgba(28,31,40,.88); color: #e8e8ec; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border: .5px solid rgba(232,232,236,.06); }
+.night .ncard .hd time { color: rgba(232,232,236,.45); }
+.night .ncard .bd > span:last-child { color: #d6d7dd; }
+.night .notif { box-shadow: 0 18px 50px rgba(0,0,0,.6); }
+.night .island .tx small { color: var(--n-tx-2); }
+.night .island .ic { background: #1d2230; }
+
+/* --- рабочий стол --- */
+.night .appicon { text-shadow: none; color: rgba(232,232,236,.8); }
+.night .appicon .ic { box-shadow: none; filter: saturate(.7) brightness(.85); }
+.night .appicon .ic::after { background: linear-gradient(180deg, rgba(255,255,255,.08), transparent 45%); }
+.night .dockbar { background: rgba(232,232,236,.06); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.night .widget2 { background: rgba(232,232,236,.06) !important; color: #e8e8ec; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.night .badge { background: #c2413b; }
+
+/* --- системные приложения: цвета идут из --l-*, тут только то, что зашито --- */
+.night .navbar { background: rgba(11,13,19,.94); color: #e8e8ec; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.night .largetitle, .night .list button.item, .night .notes-item, .night .pick, .night .tabs button, .night .app input, .night .chip { color: #e8e8ec; }
+.night .ios-list, .night .tabs button.on, .night .chip { background: var(--l-cell); }
+.night .sheet { background: rgba(20,23,31,.98); color: #e8e8ec; backdrop-filter: none; }
+.night .kb { background: #12151d; }
+.night .kb .sugg button, .night .kb .sugg button.safe, .night .kb .row span, .night .kb .row span.w { background: #232733; color: #e8e8ec; box-shadow: none; font-weight: 400; }
+.night .kb .row span.f { background: #1a1d26; color: #e8e8ec; }
+.night .kb .sugg .lbl, .night .kb .sugg button.quiet { color: #8a8f9c; }
+
+/* --- Telegram night --- */
+.night .tg { background: #0b0d13; color: #e8e8ec; }
+.night .tg-top, .night .tg-folders, .night .tg-tabbar, .night .tg-head, .night .tg-input { background: rgba(14,17,24,.97); border-color: rgba(232,232,236,.07); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.night .tg-list { background: #0b0d13; }
+.night .tg-row:active { background: #141822; }
+.night .tg-row.focus { background: rgba(91,140,255,.06); }
+.night .tg-meta { border-color: rgba(232,232,236,.07); }
+.night .tg-prev b { color: #d6d7dd; }
+.night .tg-search { background: rgba(232,232,236,.07); }
+.night .tg-edit, .night .tg-blue, .night .tg-back, .night .tg-folders button.on, .night .tg-tabbar span.on, .night .tg-title small.typing { color: #5b8cff; }
+.night .tg-folders button.on { border-color: #5b8cff; }
+.night .tg-badge, .night .tg-bcount, .night .tg-folders i { background: #3a4a6e; }
+.night .tg-chk, .night .tg-b.out .tg-time, .night .tg-b.out .tg-time i { color: #5b8cff; }
+/* обои чата: почти чёрные, узор едва виден */
+.night .tg-wall { background-color: #07080c; background-image: none; }
+.night .tg-pill { background: rgba(232,232,236,.07); color: #a9adb8; }
+.night .tg-b { box-shadow: none; }
+.night .tg-b.in { background: #16181f; color: #e8e8ec; }
+.night .tg-b.out { background: #1d2a44; color: #e8e8ec; }
+.night .tg-b.in.tail::before { background: radial-gradient(circle at 0 0, transparent 9px, #16181f 9.5px); }
+.night .tg-b.out.tail::before { background: radial-gradient(circle at 100% 0, transparent 9px, #1d2a44 9.5px); }
+.night .tg-b.big { background: none; }
+.night .tg-time { color: #6b707c; }
+.night .tg-b .part.link { color: #7fa3ff; }
+.night .tg-mark { background: #232733; }
+.night .tg-typing i { background: #6b707c; }
+.night .tg-play { background: #2f4778; } .night .tg-b.out .tg-play { background: #2f4778; }
+.night .tg-wf i { background: #2c3550; } .night .tg-wf i.on { background: #7fa3ff; }
+.night .tg-wf-wrap small, .night .tg-tr { color: #7fa3ff; }
+.night .tg-tr { background: rgba(127,163,255,.12); }
+.night .tg-transcript { color: #c9cbd3; }
+.night .tg-field { background: #12151d; border-color: rgba(232,232,236,.1); color: #6b707c; }
+.night .tg-field.filled { color: #e8e8ec; }
+.night .tg-share { background: rgba(232,232,236,.08); }
+
+/* --- «жидкое стекло» ночью: тёмное, без размытия (дёшево для слабых GPU) --- */
+.night .phone {
+  --lg-blur: 0px; --lg-sat: 100%;
+  --lg-fill: rgba(232,232,236,.07); --lg-fill-light: rgba(28,31,40,.92);
+  --lg-rim: inset 0 .5px 0 rgba(232,232,236,.10);
+  --lg-drop: 0 8px 24px rgba(0,0,0,.45); --lg-drop-light: 0 8px 24px rgba(0,0,0,.45);
+}
+.night .phone .app.tg { background: #0b0d13; }
+.night .phone .app.tg:not(.root)::before { background: #07080c; }
+.night .phone .tg-head { background: transparent; }
+.night .phone .tg-input { background: transparent; }
+.night .phone .tg-input .tg-gray { color: #8a8f9c; }
+.night .phone .tg-hright .tg-av { box-shadow: 0 0 0 1.5px rgba(232,232,236,.15); }
+.night .phone .widget2.cal { background: rgba(232,232,236,.06) !important; color: #e8e8ec; }
+.night .phone .widget2.cal .wd { color: #c2413b; }

@@ -783,5 +783,13 @@
  "trainer.q3": "What would you write to Nurs if you were his friend?",
  "trainer.note": "Remember: some students may have relatives who left or came back. Don't ask about personal matters, and always let them skip or step out.",
  "trainer.close": "Close",
- "trainer.anx": "Before chapter 3, warn the class: the pressure scene has heartbeat sounds and phone “glitches” to show how anxiety feels. Anyone uncomfortable can mute with the 🔊 button or step away. If a student has panic attacks, talk with them beforehand."
+ "trainer.anx": "Before chapter 3, warn the class: the pressure scene has heartbeat sounds and phone “glitches” to show how anxiety feels. Anyone uncomfortable can mute with the 🔊 button or step away. If a student has panic attacks, talk with them beforehand.",
+ "pause.btn": "This is hard for me",
+ "pause.title": "You can stop",
+ "pause.text": "You are not Nurs. This is a story, and it can be paused. Breathe along with the circle.",
+ "pause.in": "breathe in",
+ "pause.out": "breathe out",
+ "pause.help": "If things feel hard outside the game too — talk to an adult you trust. Helpline: HELPLINE_PLACEHOLDER",
+ "pause.back": "Go back",
+ "pause.exit": "Exit"
 }

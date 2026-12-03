@@ -3,12 +3,13 @@ import ruUi from "./ru.json";
 import ruCase from "../content/case001/text.ru.json";
 import ruStory from "../content/v2/story.ru.json";
 import ruPrologue from "../content/v2/prologue.ru.json";
+import ruNight from "../content/v2/night.ru.json";
 import kyAll from "./lang/ky.json";
 import enAll from "./lang/en.json";
 
 export type Lang = "ky" | "ru" | "en";
 export const LANGS: Lang[] = ["ky", "ru", "en"];
-const ru: Record<string, string> = { ...ruCase, ...ruUi, ...ruStory, ...ruPrologue };
+const ru: Record<string, string> = { ...ruCase, ...ruUi, ...ruStory, ...ruPrologue, ...ruNight };
 const dicts: Record<Lang, Record<string, string>> = { ru, ky: { ...ru, ...kyAll }, en: { ...ru, ...enAll } };
 const KEY = "ddkg.lang";
 const read = (): Lang | null => { try { const v = sessionStorage.getItem(KEY) as Lang | null; return v && LANGS.includes(v) ? v : null; } catch { return null; } };
