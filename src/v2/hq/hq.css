@@ -239,3 +239,15 @@
 .rw-note { color: #8a8fa8; font-size: 13px; text-align: center; }
 .trainer ol { display: grid; gap: 10px; padding-left: 20px; text-align: left; line-height: 1.45; }
 .tg-one { opacity: .7; }
+
+/* ---------- Тревога: пульс по краям, лёгкая расфокусировка, дрожь (без вспышек) ---------- */
+.hq.anx .hq-center::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 40; background: radial-gradient(ellipse at center, transparent 45%, rgba(60,0,10,.55) 100%); animation: anxPulse .62s ease-in-out infinite; }
+.hq.anx-1 .hq-center::after { animation-duration: .62s; opacity: .5; }
+.hq.anx-2 .hq-center::after { animation-duration: .48s; opacity: .75; }
+.hq.anx-3 .hq-center::after { animation-duration: .39s; }
+@keyframes anxPulse { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.04); } }
+.hq.anx-2 .hq-phone, .hq.anx-3 .hq-phone { animation: anxBlur 3.4s ease-in-out infinite; }
+.hq.anx-3 .hq-phone { animation: anxBlur 2.6s ease-in-out infinite, anxShake 4.1s steps(1) infinite; }
+@keyframes anxBlur { 0%, 100% { filter: none; } 45% { filter: blur(.7px) saturate(.75); } 55% { filter: blur(1.2px) saturate(.6); } }
+@keyframes anxShake { 0%, 88%, 100% { translate: 0 0; } 90% { translate: -2px 1px; } 92% { translate: 2px -1px; } 94% { translate: -1px 0; } }
+@media (prefers-reduced-motion: reduce) { .hq.anx .hq-phone { animation: none !important; } .hq.anx .hq-center::after { animation: none; } }

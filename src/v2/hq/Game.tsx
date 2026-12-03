@@ -295,6 +295,12 @@ export default function Game() {
     return () => { clearTimeout(a); clearTimeout(b2); };
   }, [s.ch, s.pc, ready, s.marked.length, s.opened.length]);
   const [muted, setMuted] = useState(sfx.muted);
+  // Тревога: нарастает на сообщениях давления, держится, пока Нурс решает, и стихает после выбора
+  const [anx, setAnx] = useState(0);
+  const deciding = b?.kind === "choice" || b?.kind === "call";
+  useEffect(() => { if (anx && !deciding && b?.kind !== "msg") { const h = setTimeout(() => setAnx(0), 1500); return () => clearTimeout(h); } }, [s.ch, s.pc]);
+  useEffect(() => { sound.anxiety(muted ? 0 : anx); }, [anx, muted]);
+  useEffect(() => () => sound.anxiety(0), []);
   const pov = !s.done && s.vars.pov === 1;
   useEffect(() => { sound.hum(pov && !muted); if (pov) setTab("phone"); }, [pov, muted]);
   useEffect(() => () => sound.hum(false), []);
@@ -317,7 +323,7 @@ export default function Game() {
   }
   const focus = task && ready ? task.focus : [];
   return (
-    <div className={`v2 hq tab-${tab}${pov ? " pov" : ""}`}>
+    <div className={`v2 hq tab-${tab}${pov ? " pov" : ""}${anx ? ` anx anx-${anx}` : ""}`}>
       <div className="hq-bg" />
       <header className="hq-top">
         <button className="mute" aria-label="sound" onClick={() => { sfx.toggle(); setMuted(sfx.muted); }}>{muted ? "🔇" : "🔊"}</button>
@@ -327,7 +333,7 @@ export default function Game() {
       </header>
       <Partner st={s} nudge={nudge} onHint={() => act({ type: "hint" })} />
       <main className="hq-center">
-        <PhoneV2 key={epoch} st={s} act={act} focus={focus} goalKey={task && ready ? task.key : undefined} onRevealDone={setRevealed} onNewEvidence={() => { boardPulse(); sfx.found(); }} />
+        <PhoneV2 key={epoch} st={s} act={act} focus={focus} goalKey={task && ready ? task.key : undefined} onRevealDone={setRevealed} onNewEvidence={() => { boardPulse(); sfx.found(); }} onAnx={(l) => setAnx((x) => Math.max(x, l))} />
         {task && ready && <div className="goal-strip"><span>🎯 {t(task.key)}</span>{s.hintLevel > 0 && <em>💡 {t(task.hints[s.hintLevel - 1])}</em>}{s.hintLevel < 3 && <button onClick={() => act({ type: "hint" })}>💡</button>}</div>}
       </main>
       <div className={`board-wrap${pulse ? " pulse" : ""}`}><Board st={s} schemeMode={schemeMode} onScheme={(v) => act({ type: "scheme", value: v })} /></div>

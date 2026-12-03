@@ -1,6 +1,14 @@
 // Звук без файлов: Web Audio API, громкость 0.2–0.4, только после первого клика.
 let ctx: AudioContext | null = null;
 let ambient: { stop: () => void } | null = null;
+/** Тревога: сердцебиение, звон в ушах, «заикающиеся» уведомления. Уровень 0 — плавно стихает. */
+let anx: { level: number; timers: number[]; ring: OscillatorNode; ringG: GainNode } | null = null;
+function thump(a: AudioContext, at: number, vol: number) {
+  const o = a.createOscillator(), g = a.createGain(); o.type = "sine";
+  o.frequency.setValueAtTime(70, at); o.frequency.exponentialRampToValueAtTime(38, at + 0.14);
+  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.2);
+  o.connect(g).connect(a.destination); o.start(at); o.stop(at + 0.22);
+}
 let hum: { f: BiquadFilterNode; g: GainNode; mode: "cold" | "mech"; stop: () => void } | null = null;
 const ac = () => (ctx ??= new AudioContext());
 
@@ -17,7 +25,7 @@ function seq(notes: [number, number, number][], type: OscillatorType = "sine") {
 let muted = sessionStorage.getItem("ddkg.mute") === "1";
 export const sfx = {
   get muted() { return muted; },
-  toggle() { muted = !muted; sessionStorage.setItem("ddkg.mute", muted ? "1" : "0"); if (muted) { sound.ambientOff(); sound.hum(false); } },
+  toggle() { muted = !muted; sessionStorage.setItem("ddkg.mute", muted ? "1" : "0"); if (muted) { sound.ambientOff(); sound.hum(false); sound.anxiety(0); } },
   found() { if (!muted) seq([[988, 0, .12], [1319, 70, .2]]); },          // улика отмечена
   pin() { if (!muted) { tone(180, .12, .35, "triangle"); setTimeout(() => tone(1200, .05, .08, "square"), 40); } }, // карточка на доску
   choose() { if (!muted) seq([[523, 0, .1], [659, 60, .1], [784, 120, .18]], "triangle"); },
@@ -53,6 +61,30 @@ export const sound = {
       let lfo: OscillatorNode | null = null;
       if (mode === "mech") { lfo = a.createOscillator(); const lg = a.createGain(); lfo.type = "square"; lfo.frequency.value = 6; lg.gain.value = 0.04; lfo.connect(lg).connect(g.gain); lfo.start(); }
       hum = { f, g, mode, stop: () => { try { src.stop(); lfo?.stop(); } catch { /* */ } } };
+    } catch { /* нет звука */ }
+  },
+  anxiety(level: number) {
+    if (muted) level = 0;
+    if (anx && anx.level === level) return;
+    if (anx) { const old = anx; old.timers.forEach(clearTimeout); try { const n = ac().currentTime; old.ringG.gain.cancelScheduledValues(n); old.ringG.gain.setValueAtTime(old.ringG.gain.value, n); old.ringG.gain.linearRampToValueAtTime(0, n + 2.5); old.ring.stop(n + 2.6); } catch { /* */ } anx = null; }
+    if (level <= 0) return;
+    try {
+      const a = ac(), ring = a.createOscillator(), ringG = a.createGain();
+      ring.frequency.value = 6800 + level * 500; ringG.gain.value = 0; ring.connect(ringG).connect(a.destination); ring.start();
+      ringG.gain.linearRampToValueAtTime(0.004 + level * 0.004, a.currentTime + 4); // звон в ушах нарастает
+      const timers: number[] = [];
+      const bpm = [0, 96, 124, 152][Math.min(3, level)], beat = 60000 / bpm;
+      const heart = () => { const n = ac().currentTime; thump(a, n, 0.18 + level * 0.06); thump(a, n + 0.17, 0.12 + level * 0.04); timers.push(window.setTimeout(heart, beat * (0.92 + Math.random() * 0.16))); };
+      heart();
+      // «Глюк»: уведомление заикается, звук проваливается вниз
+      const glitch = () => {
+        const n = ac().currentTime, reps = 2 + Math.floor(Math.random() * (level + 2));
+        for (let i = 0; i < reps; i++) { const o = a.createOscillator(), g = a.createGain(); o.type = "square"; o.frequency.setValueAtTime(880 * (1 - i * 0.07), n + i * 0.055); g.gain.setValueAtTime(0.0001, n + i * 0.055); g.gain.exponentialRampToValueAtTime(0.03, n + i * 0.055 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, n + i * 0.055 + 0.045); o.connect(g).connect(a.destination); o.start(n + i * 0.055); o.stop(n + i * 0.055 + 0.05); }
+        if (level >= 2 && Math.random() < 0.5) { const o = a.createOscillator(), g = a.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(320, n); o.frequency.exponentialRampToValueAtTime(40, n + 0.6); g.gain.setValueAtTime(0.04, n); g.gain.exponentialRampToValueAtTime(0.0001, n + 0.65); const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900; o.connect(f).connect(g).connect(a.destination); o.start(n); o.stop(n + 0.7); }
+        timers.push(window.setTimeout(glitch, (5200 - level * 1200) * (0.6 + Math.random() * 0.8)));
+      };
+      timers.push(window.setTimeout(glitch, 900));
+      anx = { level, timers, ring, ringG };
     } catch { /* нет звука */ }
   },
   /** Тимур написал: гул на 2–3 с теплеет — фильтр открывается, звучит мягкий аккорд. На перемотке тот же жест, но глухо. */

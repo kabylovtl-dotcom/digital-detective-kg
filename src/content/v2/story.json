@@ -1483,7 +1483,8 @@
      "from": "timur",
      "ev": "ev_timur_chat",
      "hs": "secret",
-     "key": "c3.msg.99"
+     "key": "c3.msg.99",
+     "anx": 1
     },
     {
      "kind": "say",
@@ -1586,7 +1587,8 @@
      "from": "aya",
      "ev": "ev_group_chat",
      "hs": "secrecy",
-     "key": "c3.msg.110"
+     "key": "c3.msg.110",
+     "anx": 1
     },
     {
      "kind": "task",
@@ -1652,7 +1654,8 @@
      "from": "kai",
      "ev": "ev_group_chat",
      "hs": "loyalty",
-     "key": "c3.msg.121"
+     "key": "c3.msg.121",
+     "anx": 2
     },
     {
      "kind": "msg",
@@ -1660,7 +1663,8 @@
      "from": "veter",
      "ev": "ev_group_chat",
      "hs": "ten_min",
-     "key": "c3.msg.122"
+     "key": "c3.msg.122",
+     "anx": 3
     },
     {
      "kind": "say",

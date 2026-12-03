@@ -53,7 +53,7 @@ function facade(st: StoryState, shown: number): GameState {
   };
 }
 
-export function PhoneV2({ st, act, focus, goalKey, onRevealDone, onNewEvidence }: { st: StoryState; act: (a: StoryAction) => void; focus: string[]; goalKey?: string; onRevealDone: (done: boolean) => void; onNewEvidence?: () => void }) {
+export function PhoneV2({ st, act, focus, goalKey, onRevealDone, onNewEvidence, onAnx }: { st: StoryState; act: (a: StoryAction) => void; focus: string[]; goalKey?: string; onRevealDone: (done: boolean) => void; onNewEvidence?: () => void; onAnx?: (level: number) => void }) {
   const [route, setRoute] = useState<Route>(() => JSON.parse(sessionStorage.getItem("ddkg.v2.route") ?? '{"app":"home"}'));
   const [stack, setStack] = useState<Route[]>(() => JSON.parse(sessionStorage.getItem("ddkg.v2.stack") ?? "[]"));
   useEffect(() => { sessionStorage.setItem("ddkg.v2.route", JSON.stringify(route)); sessionStorage.setItem("ddkg.v2.stack", JSON.stringify(stack)); }, [route, stack]);
@@ -88,7 +88,8 @@ export function PhoneV2({ st, act, focus, goalKey, onRevealDone, onNewEvidence }
         if (st.vars.pov && m.from === "timur") sound.warm(); // тепло приходит вместе с Тимуром
         const here = routeRef.current.app === "soz" && routeRef.current.arg === m.chat;
         if (!here) { const g = facade(st, m.n).messages.find((x) => x.seq === m.n); if (g) setNotif(g); }
-        navigator.vibrate?.(25); sound.notify();
+        navigator.vibrate?.(m.anx ? [25, 60, 25, 60, 25] : 25); sound.notify();
+        if (m.anx) onAnx?.(m.anx);
       }, m.typing ?? Math.min(3400, Math.max(1200, textOf(m).length * 40)));
     }, read);
     return () => { clearTimeout(h1); clearTimeout(h2); };
