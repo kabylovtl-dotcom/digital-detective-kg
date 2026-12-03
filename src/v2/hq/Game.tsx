@@ -287,7 +287,7 @@ export default function Game() {
   const [pulse, setPulse] = useState(false);
   const b = beat(W, s);
   const ready = revealed;
-  const showIntro = false && intro < s.ch; // ночная версия: никаких карточек глав — только чёрные строки
+  const showIntro = !s.done && intro < s.ch; // заголовок главы — чёрный экран, одна строка
   const task = b?.kind === "task" ? b : undefined;
   const schemeMode = b?.kind === "scheme";
   useEffect(() => { if (schemeMode) setTab("board"); else if (task) setTab("phone"); }, [schemeMode, !!task]);
@@ -330,7 +330,7 @@ export default function Game() {
   let overlay: React.ReactNode = null;
   const doReplay = (ch: number) => { replay(ch); setIntro(ch - 1); setConseqDone(""); };
   if (s.done) overlay = <Dossier st={s} available={available()} onChapter={doReplay} onAgain={() => { reset(); setIntro(-1); setConseqDone(""); navigate("/"); }} />;
-  else if (showIntro) overlay = <ChapterCard st={s} kind="intro" onGo={seeIntro} />;
+  else if (showIntro) { const c = chapter(W, s); const last = s.ch === W.story.chapters.length - 1; overlay = <Line key={`t${s.ch}`} kicker={last ? t("n.final") : `${t("ui.chapter")} ${c.num}`} text={t(c.titleKey)} silence={400} onNext={seeIntro} />; }
   else if (b && ready) {
     if (b.kind === "line") overlay = <Line key={`${s.ch}.${s.pc}`} text={t(b.key)} silence={b.silence} onNext={() => act({ type: "next" })} />;
     else if (b.kind === "outcall") overlay = <OutCall key={`${s.ch}.${s.pc}`} to={b.to} onDone={() => act({ type: "next" })} />;

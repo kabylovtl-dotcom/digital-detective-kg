@@ -105,3 +105,16 @@ describe("ночная история", () => {
     expect(JSON.stringify(s)).not.toMatch(/n\.wn|n\.nm/);
   });
 });
+
+import { fastForward } from "./engine";
+describe("старт с любой главы", () => {
+  it("промотка доводит до начала нужной главы с настоящей историей в телефоне", () => {
+    for (const ch of [1, 2, 3]) {
+      const s = fastForward(W, storyStep(W, initStory(), { type: "sync" }), ch);
+      expect(s.ch).toBe(ch); expect(s.done).toBe(false);
+      expect(s.msgs.some((m) => m.chat === "class")).toBe(true);
+    }
+    const s = fastForward(W, storyStep(W, initStory(), { type: "sync" }), 3);
+    expect(s.msgs.filter((m) => m.tid && m.chat === "timur" && !m.me)).toHaveLength(9); // перемотке есть что показать
+  });
+});

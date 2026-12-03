@@ -272,3 +272,12 @@
 .n-names-row { display: flex; align-items: center; gap: 10px; width: min(360px, 100%); }
 .n-names-row span { color: var(--n-tx-3); font: 13px/1 var(--n-font); font-variant-numeric: tabular-nums; }
 .n-names-row input { flex: 1; }
+
+/* ---------- заголовок главы и список глав на титуле ---------- */
+.n-line { align-content: center; gap: 14px; }
+.n-kicker { color: var(--n-tx-3); font: 500 13px/1 var(--n-font); letter-spacing: .24em; text-transform: uppercase; opacity: 0; transition: opacity 1000ms var(--n-ease); }
+.n-kicker.on { opacity: 1; }
+.n-chapters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+.n-chapters button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 128px; padding: 9px 14px; background: rgba(14, 17, 24, .7); border: 1px solid var(--n-line); border-radius: 12px; color: var(--n-tx-1); font: 15px/1.2 var(--n-font); cursor: pointer; text-align: left; }
+.n-chapters button small { color: var(--n-tx-3); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.n-chapters button:hover:not(:disabled) { border-color: var(--n-tx-3); }

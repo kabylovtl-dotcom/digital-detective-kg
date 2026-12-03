@@ -1,8 +1,8 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import storyJson from "../../content/v2/story.json";
 import caseJson from "../../content/case001/case.json";
 import type { Story, StoryAction, StoryState } from "../story/types";
-import { initStory, storyStep, type World } from "../story/engine";
+import { fastForward, initStory, storyStep, type World } from "../story/engine";
 import { asset } from "../../asset";
 import { getHeard } from "../introTimeline";
 /** Новая история: ответ из «Заметок» вступления подставляется в переменные (только в памяти вкладки). */
@@ -10,6 +10,7 @@ const fresh = (): StoryState => { const s = initStory(); s.vars.heard = getHeard
 
 export const W: World = { story: storyJson as unknown as Story, flags: (caseJson as any).flags };
 const KEY = "ddkg.v2";
+export const START = "ddkg.v2.start";
 
 const CP = "ddkg.v2.cp"; // контрольные точки: состояние в начале каждой главы
 const readCp = (): Record<number, StoryState> => { try { return JSON.parse(sessionStorage.getItem(CP) ?? "{}"); } catch { return {}; } };
@@ -18,10 +19,12 @@ const saveCp = (ch: number, st: StoryState) => { const cp = readCp(); cp[ch] = s
 export function useStory() {
   const [s, setS] = useState<StoryState>(() => {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
-    const st = saved ? storyStep(W, { free: [], ...saved }, { type: "sync" }) : storyStep(W, fresh(), { type: "sync" });
+    const from = Number(sessionStorage.getItem(START) ?? 0); // титул: «начать с главы N»
+    const st = saved ? storyStep(W, { free: [], ...saved }, { type: "sync" }) : fastForward(W, storyStep(W, fresh(), { type: "sync" }), from);
     if (!readCp()[st.ch]) saveCp(st.ch, st);
     return st;
   });
+  useEffect(() => { sessionStorage.removeItem(START); sessionStorage.setItem(KEY, JSON.stringify(ref.current)); }, []); // начальная глава использована
   const ref = useRef(s); ref.current = s;
   const [epoch, setEpoch] = useState(0); // меняется при переигровке — телефон перерисовывается с нуля
   const put = (n: StoryState) => { ref.current = n; setS(n); sessionStorage.setItem(KEY, JSON.stringify(n)); };

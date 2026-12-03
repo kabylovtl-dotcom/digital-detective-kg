@@ -142,3 +142,15 @@ export function ending(w: World, s: StoryState) { return w.story.endings.find((e
 export function rewindItems(w: World, s: StoryState) {
   return s.msgs.filter((m) => m.tid && m.chat === "timur").map((m) => ({ ...m, tactic: m.me ? undefined : w.story.tactics?.[m.tid!] }));
 }
+
+/** Начать с главы ch: предыдущие главы проигрываются мгновенно (первый вариант, ожидания по таймауту), чтобы в телефоне была настоящая история. */
+export function fastForward(w: World, s: StoryState, ch: number): StoryState {
+  for (let i = 0; i < 2000 && !s.done && s.ch < ch; i++) {
+    const b = beat(w, s);
+    if (s.vars.locked) s = storyStep(w, s, { type: "unlock" });
+    else if (b?.kind === "wait") s = storyStep(w, s, { type: "timeout" });
+    else if (b?.kind === "choice") s = storyStep(w, s, { type: "choose", option: b.ui === "note" ? (b.options.find((o) => o.effects.some((e) => "set" in e && e.value === s.vars.heard)) ?? b.options[0]).id : b.options[0].id });
+    else s = storyStep(w, s, { type: "next" });
+  }
+  return s;
+}
